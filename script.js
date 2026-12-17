@@ -1,8 +1,9 @@
 /* =========================================================
-   کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.4
-   طبق «سند مرجع ویرایش‌های فنی و محصولی v0.4»
-   ========================================================= */
+ کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.4.2 (بر پایه‌ی v0.4.1)
+ طبق «سند مرجع ویرایش‌های فنی و محصولی v0.4»
+ ========================================================= */
 
+const BUILD='v0.4.2';
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const SEED = new URLSearchParams(location.search).get('seed');
 
@@ -16,13 +17,14 @@ const CFG={
  items:['🍉','🍒','🌰','📖','🕯️','🫖'],
  miles:[{min:0,spins:1,name:'پایه'},{min:1500,spins:2,name:'عالی'},{min:2500,spins:3,name:'فوق‌العاده (سقف)'}],
  // وزن‌های متعادل‌شده v0.4 (جمع = ۱۰۰) — در نسخه عملیاتی به سرور منتقل می‌شود
+ // v0.4.1: برچسب کوتاه گردونه واحد پول دارد (قبلاً «۵۰۰ تومن» بود که ۵۰۰ تومان خوانده می‌شد)
  segs:[
   {id:'disc50', label:'کد تخفیف ۵۰٪ خدمات روال', short:'تخفیف ۵۰٪', w:22, color:'#FF6600', tc:'#fff', type:'discount', code:'YALDA50'},
-  {id:'cash500', label:'جایزه نقدی ۵۰۰ هزار تومانی', short:'۵۰۰ تومن', w:2, color:'#D4AF37', tc:'#221F1F', type:'cash', cap:2, fb:'disc200'},
+  {id:'cash500', label:'جایزه نقدی ۵۰۰ هزار تومانی', short:'۵۰۰ هزار تومان', w:2, color:'#D4AF37', tc:'#221F1F', type:'cash', cap:2, fb:'disc200'},
   {id:'respin', label:'شانس چرخش مجدد (+۱)', short:'شانس مجدد +۱', w:12, color:'#588157', tc:'#fff', type:'respin'},
-  {id:'disc200', label:'کد تخفیف ۲۰۰ هزار تومانی روال', short:'تخفیف ۲۰۰', w:28, color:'#132D6B', tc:'#fff', type:'discount', code:'YALDA200K'},
+  {id:'disc200', label:'کد تخفیف ۲۰۰ هزار تومانی روال', short:'تخفیف ۲۰۰ هزار', w:28, color:'#132D6B', tc:'#fff', type:'discount', code:'YALDA200K'},
   {id:'empty', label:'یلدا مبارک — ایشالا دفعه بعد خوش‌شانس باشی!', short:'یلدا مبارک', w:26, color:'#221F1F', tc:'#fff', type:'empty'},
-  {id:'cash100', label:'جایزه نقدی ۱۰۰ هزار تومانی', short:'۱۰۰ تومن', w:10, color:'#9E1B32', tc:'#fff', type:'cash', cap:5, fb:'disc200'}
+  {id:'cash100', label:'جایزه نقدی ۱۰۰ هزار تومانی', short:'۱۰۰ هزار تومان', w:10, color:'#9E1B32', tc:'#fff', type:'cash', cap:5, fb:'disc200'}
  ],
  // چیدمان ۱۲ اسلایس ۳۰ درجه‌ای (تعداد هر جایزه طبق سند؛ ترتیب برای تناوب رنگی)
  sliceOrder:['disc50','respin','disc200','empty','cash100','disc50','cash500','disc200','respin','disc200','empty','cash100']
@@ -73,11 +75,12 @@ function ensureBoard(){
 function render(){ // به‌روزرسانی تفاضلی: فقط متن و کلاس‌های تغییریافته
  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
   const x=S.b[r][c],t=cellEl(r,c);
-  const cl='t t'+x.type+(x.drop?' fall':'')+(x.sp==='bomb'?' bomb':'')+(x.sp==='rb'?' rb':'')+(S.sel&&S.sel.r===r&&S.sel.c===c?' sel':'');
+  const cl='t t'+x.type+(x.sp==='bomb'?' bomb':'')+(x.sp==='rb'?' rb':'')+(S.sel&&S.sel.r===r&&S.sel.c===c?' sel':'');
   if(t.className!==cl)t.className=cl;
   const tx=x.sp==='rb'?'🔮':CFG.items[x.type];
   if(t.textContent!==tx)t.textContent=tx;
-  if(x.drop){t.style.setProperty('--dy',x.drop+'');x.drop=0}
+  // v0.4.1: انیمیشن سقوط هر بار از نو شروع می‌شود (کلاس fall قبلی حذف و دوباره اضافه می‌شود)
+  if(x.drop){t.style.setProperty('--dy',x.drop+'');void t.offsetWidth;t.classList.add('fall');x.drop=0}
  }
 }
 function clearSelClass(){S.cells&&S.cells.forEach(t=>t.classList.remove('sel'))}
@@ -90,6 +93,7 @@ function bindCell(t,r,c){
  });
  t.addEventListener('pointermove',e=>{
   if(!S.ts||S.ts.done||e.pointerId!==S.ts.pid)return;
+  if(!S.play||S.busy){S.ts=null;return}
   const dx=e.clientX-S.ts.x,dy=e.clientY-S.ts.y;
   if(Math.abs(dx)<SWIPE&&Math.abs(dy)<SWIPE)return;
   S.ts.done=true;
@@ -110,6 +114,7 @@ function bindCell(t,r,c){
 }
 
 function tap(r,c){
+ if(!S.play||S.busy)return; // v0.4.1: اگر زمان وسط لمس تمام شد، حرکت جدید ثبت نشود
  if(!S.sel){S.sel={r,c};cellEl(r,c).classList.add('sel');return}
  const p=S.sel;
  if(p.r===r&&p.c===c){S.sel=null;cellEl(r,c).classList.remove('sel');return}
@@ -167,6 +172,10 @@ async function clearCells(set,pts,at){
  set.forEach(k=>{const [r,c]=k.split(',').map(Number);const e=cellEl(r,c);if(e)e.classList.add('m')});
  await sleep(240);
  set.forEach(k=>{const [r,c]=k.split(',').map(Number);S.b[r][c]=null});
+}
+function floatScore(r,c,p){
+ const e=document.createElement('div');e.className='fs';e.textContent='+'+fa(p);
+ e.style.left=((c+.5)/N*100)+'%';e.style.top=((r+.5)/N*100)+'%';$('fl').appendChild(e);setTimeout(()=>e.remove(),760);
 }
 async function processMatches(groups,wave,swapped){
  // سقف منطقی ضریب موج (حداکثر ×۴) و هم‌راستاسازی پاداش بمب زنجیره‌ای با ضریب
@@ -261,7 +270,7 @@ async function end_turn(){
 
 // ---------- چرخه عمر بازی ----------
 function startGame(){
- clearInterval(S.iv);S.lastSp=1;S.score=0;S.left=CFG.dur;S.play=true;S.busy=false;S.sel=null;
+ clearInterval(S.iv);S.lastSp=1;S.score=0;S.left=CFG.dur;S.play=true;S.busy=false;S.sel=null;S.ts=null;
  S.lock=Date.now()+200; // محافظت ۲۰۰ms: لمس مضاعف روی دکمه شروع سوایپ حساب نمی‌شود
  const bwEl0=document.querySelector('.bw');if(bwEl0)bwEl0.classList.remove('boom3');
  S.endAt=Date.now()+CFG.dur*1000; // تایمر مبتنی بر ساعت واقعی
@@ -277,7 +286,15 @@ function endGame(){
 const getR=()=>{try{return JSON.parse(localStorage.getItem(CFG.key))||[]}catch(e){return[]}};
 const saveR=r=>{try{localStorage.setItem(CFG.key,JSON.stringify(r))}catch(e){}};
 const norm=s=>s.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
-function trackCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+function trackCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(RNG()*a.length)];return s}
+function normPhone(v){
+ let p=norm(v).replace(/[\s\-().]/g,'');
+ if(p.startsWith('+98'))p='0'+p.slice(3);
+ else if(p.startsWith('0098'))p='0'+p.slice(4);
+ else if(/^98\d{10}$/.test(p))p='0'+p.slice(2);
+ else if(/^9\d{9}$/.test(p))p='0'+p;
+ return p;
+}
 function copyText(t,okMsg){ // سازگار با مرورگرهای درون‌برنامه‌ای (تلگرام/اینستاگرام)
  const done=()=>onPageMsg(okMsg||'کپی شد!');
  try{
@@ -289,13 +306,20 @@ function copyText(t,okMsg){ // سازگار با مرورگرهای درون‌�
    const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
    document.body.appendChild(ta);ta.focus();ta.select();
    const ok=document.execCommand('copy');document.body.removeChild(ta);
-   done();
+   if(ok)done();else onPageMsg('کپی خودکار ممکن نشد؛ کد را دستی یادداشت کنید: '+t);
   }catch(err){onPageMsg('کپی خودکار ممکن نشد؛ کد را دستی یادداشت کنید: '+t)}
  }
 }
-function onPageMsg(t){toast(t,2200)}
+let gT;
+function onPageMsg(t){ // v0.4.2: پیام سراسری خارج از همه صفحه‌ها (#msg فقط داخل صفحه بازی دیده می‌شود)
+ let g=$('gtoast');
+ if(!g){g=document.createElement('div');g.id='gtoast';g.setAttribute('role','status');
+  g.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90%;background:rgba(13,31,75,.96);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;font-size:.9rem;line-height:1.7;text-align:center;z-index:100;display:none;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+  document.body.appendChild(g)}
+ g.textContent=t;g.style.display='block';clearTimeout(gT);gT=setTimeout(()=>{g.style.display='none'},t.length>40?5000:2200);
+}
 function sendOtp(){
- const p=norm($('ph-in').value);$('pe').textContent='';
+ const p=normPhone($('ph-in').value);$('pe').textContent='';
  if(!/^09\d{9}$/.test(p)){$('pe').textContent='لطفاً یک شماره موبایل معتبر ۱۱ رقمی (شروع با 09) وارد کنید.';return}
  if(!$('pv').checked){$('pe').textContent='لطفاً ابتدا شرایط کمپین و حریم خصوصی را بپذیرید.';return}
  S.phone=p;
@@ -396,6 +420,7 @@ function csv(){
 }
 
 // ---------- اتصال رویدادها ----------
+$('ph-in').maxLength=18;$('ph-in').setAttribute('autocomplete','tel');$('ot-in').setAttribute('autocomplete','one-time-code');$('ot-in').setAttribute('inputmode','numeric');
 $('b-start').onclick=startGame;$('b-re').onclick=startGame;
 $('b-otp').onclick=()=>{modal('m-up',false);$('o1').style.display='block';$('o2').style.display='none';$('pe').textContent='';modal('m-otp',true)};
 $('b-send').onclick=sendOtp;$('b-ver').onclick=verifyOtp;
@@ -416,3 +441,14 @@ document.addEventListener('visibilitychange',()=>{
  S.left=Math.max(0,Math.ceil((S.endAt-Date.now())/1000));hud();
  if(S.left<=0&&!S.busy){clearInterval(S.iv);endGame()}
 });
+
+// ابزار آزمون روی گوشی (فقط با ?debug): نوار خطا به‌جای کنسول و شماره نسخه در فوتر
+if(DEBUG){
+ const bar=document.createElement('div');bar.id='errbar';
+ bar.style.cssText='position:fixed;top:0;left:0;right:0;background:#B91C1C;color:#fff;font-size:12px;padding:6px 10px;z-index:200;display:none;direction:ltr;text-align:left;white-space:pre-wrap';
+ document.body.appendChild(bar);
+ const showErr=m=>{bar.style.display='block';bar.textContent+=(bar.textContent?'\n':'')+m};
+ window.addEventListener('error',e=>showErr(e.message+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno));
+ window.addEventListener('unhandledrejection',e=>showErr('Promise: '+((e.reason&&e.reason.message)||e.reason)));
+ const f=document.querySelector('footer');if(f){const sp=document.createElement('span');sp.textContent='build '+BUILD;f.appendChild(sp)}
+}

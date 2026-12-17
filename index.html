@@ -3,67 +3,76 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow"> <!-- تا شروع رسمی کمپین -->
+<meta name="description" content="کرش یلدا ۱۴۰۵ روال: ۹۰ ثانیه بازی کن، امتیاز جمع کن و گردونه جوایز رو بچرخون! کد تخفیف و جوایز نقدی شب یلدا.">
 <title>کرش یلدا ۱۴۰۵ | روال</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%239E1B32'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23D4AF37'/%3E%3C/svg%3E">
+<meta property="og:title" content="کرش یلدا ۱۴۰۵ — روال">
+<meta property="og:description" content="۹۰ ثانیه بازی کن، امتیاز جمع کن و گردونه جوایز یلدا رو بچرخون! 🎡">
+<meta property="og:image" content="./og-image.png">
+<meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
-<header><div class="badge">کمپین یلدا ۱۴۰۵ • روال (Reevaal.ir)</div><h1>🍉 کرش یلدا</h1></header>
+<header><div class="badge">کمپین یلدا ۱۴۰۵ • روال (Reevaal.ir)</div><h1>کرش یلدا</h1></header>
 
 <section id="s-start" class="screen on"><div class="card">
-<div class="banner">🍉 🌰 📖 🕯️ ☕ 🍎</div>
-<h2>۶۰ ثانیه بازی کن، امتیاز بگیر و گردونه جوایز رو بچرخون!</h2>
+<div class="banner">🍉 🍒 🌰 📖 🕯️ 🫖</div>
+<h2>۹۰ ثانیه بازی کن، امتیاز بگیر و گردونه جوایز رو بچرخون!</h2>
 <p class="sub">آیتم‌های یلدایی هم‌شکل رو کنار هم (۳ تایی یا بیشتر) ردیف کن تا بترکن و امتیاز بگیری. هر چی امتیازت بالاتر بره، شانس بیشتری توی گردونه داری!</p>
 <div class="box"><h3>جدول تبدیل امتیاز به شانس گردونه</h3>
 <table><thead><tr><th>بازه امتیاز</th><th>شانس</th><th>سطح</th></tr></thead><tbody id="lvl"></tbody></table></div>
-<button id="b-start" class="btn p lg">شروع بازی ۶۰ ثانیه‌ای 🚀</button>
+<button id="b-start" class="btn p lg">شروع بازی ۹۰ ثانیه‌ای</button>
 </div></section>
 
 <section id="s-game" class="screen">
-<div class="hud"><div><small>زمان باقی‌مانده</small><b id="tm">01:00</b></div><div><small>امتیاز شما</small><b id="sc">0</b></div><div><small>شانس گردونه</small><b id="sp">1 شانس</b></div></div>
-<div class="prog"><div class="pi"><span id="ph">شانس‌های گردونه با امتیازت زنده به‌روز می‌شود</span><span id="pp">0%</span></div><div class="pt"><div id="pb"></div></div></div>
-<div class="bw"><div id="board"></div><div id="fl"></div><div id="msg">🔀 بُر خوردن خودکار جدول</div></div>
-<div class="lgd"><span>✨ ۴ تایی = بمب انار (انفجار سطر/ستون)</span><span>🔮 ۵ تایی = دیوان حافظ</span></div>
+<div class="hud"><div><small>زمان باقی‌مانده</small><b id="tm">۰۱:۳۰</b></div><div><small>امتیاز شما</small><b id="sc">۰</b></div><div><small>شانس گردونه</small><b id="sp">۱ شانس</b></div></div>
+<div class="prog"><div class="pi"><span id="ph">شانس‌های گردونه با امتیازت زنده به‌روز می‌شود</span><span id="pp">۰٪</span></div><div class="pt"><div id="pb"></div></div></div>
+<div class="bw"><div id="board"></div><div id="fl"></div><div id="msg"></div><div id="smsg" style="display:none">بُر خوردن خودکار جدول</div></div>
+<div class="lgd"><span>۴ تایی = بمب انار (انفجار سطر/ستون)</span><span>۵ تایی = دیوان حافظ</span></div>
 </section>
 
 <section id="s-spin" class="screen"><div class="card">
-<div class="pill">شانس‌های باقی‌مانده شما: <b id="rs">1</b></div>
-<div class="ws"><div class="ptr">▼</div><div id="wh"><canvas id="wc" width="320" height="320"></canvas></div><div class="cap">روال</div></div>
-<button id="b-spin" class="btn g lg">بچرخون! 🎡</button>
+<div class="pill">شانس‌های باقی‌مانده شما: <b id="rs">۱</b></div>
+<div class="ws"><div class="ptr"><svg width="26" height="18" viewBox="0 0 26 18"><path d="M13 18 L1 2 L25 2 Z" fill="#9E1B32"/></svg></div><div id="wh"><canvas id="wc" width="320" height="320"></canvas></div><div class="cap">روال</div></div>
+<button id="b-spin" class="btn g lg">بچرخون!</button>
 <div id="lr" class="lr"></div>
 </div></section>
 
 <section id="s-sum" class="screen"><div class="card">
 <div class="em">🏆</div><h2>یلدات مبارک! خلاصه جوایز شما</h2>
 <div class="meta"><span>شماره ثبت‌شده: <b id="sm-ph" dir="ltr">-</b></span><span>کد رهگیری: <b id="sm-tr" dir="ltr">-</b></span></div>
+<p class="sub">جوایز نقدی تا پایان هفته‌ی جاری از طریق کد رهگیری با تیم روال هماهنگ می‌شود. کدهای تخفیف هنگام ثبت سفارش در روال قابل استفاده‌اند.</p>
 <ul id="pl"></ul>
-<button id="b-copy" class="btn p">کپی کد رهگیری و جوایز 📋</button>
-<button id="b-share" class="btn s">دعوت از دوستان 🔗</button>
-<a href="https://reevaal.ir" target="_blank" rel="noopener" class="btn gh">بازگشت به سایت روال 🏠</a>
+<button id="b-copy" class="btn p">کپی کد رهگیری و جوایز</button>
+<button id="b-share" class="btn s">دعوت از دوستان</button>
+<a href="https://reevaal.ir" target="_blank" rel="noopener" class="btn gh">بازگشت به سایت روال</a>
 </div></section>
 
-<footer><span>روال — کمپین یلدا ۱۴۰۵</span><button id="b-adm" class="al">پنل ادمین / خروجی CSV</button></footer>
+<footer><span>روال — کمپین یلدا ۱۴۰۵</span><button id="b-adm" class="al" style="display:none">پنل ادمین / خروجی CSV</button></footer>
 </div>
 
 <div id="m-up" class="mb"><div class="mc"><div class="em">🎉</div><h2>زمان تمام شد!</h2>
-<p style="margin:8px 0">امتیاز نهایی شما: <b id="fs">0</b></p>
-<div class="eb">شما <b id="es">1</b> شانس گردونه برنده شدید!</div>
-<button id="b-otp" class="btn p lg">دریافت شانس و چرخاندن گردونه 🎡</button>
-<button id="b-re" class="btn gh">بازی مجدد برای رکورد بهتر 🔄</button></div></div>
+<p style="margin:8px 0">امتیاز نهایی شما: <b id="fs">۰</b></p>
+<div class="eb">شما <b id="es">۱</b> شانس گردونه برنده شدید!</div>
+<button id="b-otp" class="btn p lg">دریافت شانس و چرخاندن گردونه</button>
+<button id="b-re" class="btn gh">بازی مجدد برای رکورد بهتر</button></div></div>
 
 <div id="m-otp" class="mb"><div class="mc"><div class="em">📱</div><h2>ثبت امتیاز و ورود سریع</h2>
 <p class="sub">برای ذخیره امتیاز و چرخاندن گردونه، شماره موبایلت رو وارد کن. (هر شماره فقط یک‌بار جایزه می‌گیرد)</p>
 <div id="o1"><div class="fg"><label>شماره موبایل (۱۱ رقمی)</label><input id="ph-in" class="in" type="tel" maxlength="11" placeholder="09123456789"></div>
+<label class="pvline"><input type="checkbox" id="pv"> با ثبت شماره، شرایط کمپین و <a href="https://reevaal.ir" target="_blank" rel="noopener">حریم خصوصی روال</a> را می‌پذیرم.</label>
 <p id="pe" class="er"></p><button id="b-send" class="btn p">ارسال کد تایید ۴ رقمی</button></div>
-<div id="o2" style="display:none"><div class="demo">کد تایید آزمایشی (پروتوتایپ): <b id="dv">1234</b></div>
+<div id="o2" style="display:none"><div id="dvw" class="demo" style="display:none">کد تایید آزمایشی (محیط آزمایشی): <b id="dv">1234</b></div>
 <div class="fg"><label>کد تایید را وارد کنید</label><input id="ot-in" class="in o" type="tel" maxlength="4" placeholder="----"></div>
-<p id="oe" class="er"></p><button id="b-ver" class="btn p">تایید و ورود به گردونه ✅</button>
+<p id="oe" class="er"></p><button id="b-ver" class="btn p">تایید و ورود به گردونه</button>
 <button id="b-chg" class="btn gh">تغییر شماره موبایل</button></div></div></div>
 
-<div id="m-adm" class="mb"><div class="mc" style="text-align:right"><h3>📊 پنل مدیریت و خروجی آفلاین</h3>
-<p class="sub" style="text-align:right;margin:6px 0">تعداد شرکت‌کنندگان: <b id="at-n">0</b></p>
+<div id="m-adm" class="mb"><div class="mc" style="text-align:right"><h3>پنل مدیریت و خروجی آفلاین</h3>
+<p class="sub" style="text-align:right;margin:6px 0">تعداد شرکت‌کنندگان: <b id="at-n">۰</b></p>
 <div class="at"><table><thead><tr><th>موبایل</th><th>امتیاز</th><th>جوایز</th><th>رهگیری</th><th>زمان</th></tr></thead><tbody id="at-b"></tbody></table></div>
-<button id="b-csv" class="btn p">دانلود فایل اکسل (CSV) 📥</button>
+<button id="b-csv" class="btn p">دانلود فایل اکسل (CSV)</button>
 <button id="b-clr" class="btn d">پاک کردن داده‌های تست</button>
 <button id="b-cl" class="btn gh">بستن</button></div></div>
 <script src="script.js"></script>

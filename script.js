@@ -1,9 +1,9 @@
 /* =========================================================
- کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.4.2 (بر پایه‌ی v0.4.1)
+ کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.4.3 (بر پایه‌ی v0.4.2)
  طبق «سند مرجع ویرایش‌های فنی و محصولی v0.4»
  ========================================================= */
 
-const BUILD='v0.4.2';
+const BUILD='v0.4.3';
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const SEED = new URLSearchParams(location.search).get('seed');
 
@@ -93,7 +93,7 @@ function bindCell(t,r,c){
  });
  t.addEventListener('pointermove',e=>{
   if(!S.ts||S.ts.done||e.pointerId!==S.ts.pid)return;
-  if(!S.play||S.busy){S.ts=null;return}
+  if(!S.play||S.busy||Date.now()<S.lock){S.ts=null;return}
   const dx=e.clientX-S.ts.x,dy=e.clientY-S.ts.y;
   if(Math.abs(dx)<SWIPE&&Math.abs(dy)<SWIPE)return;
   S.ts.done=true;
@@ -107,7 +107,7 @@ function bindCell(t,r,c){
  t.addEventListener('pointerup',e=>{
   if(!S.ts||e.pointerId!==S.ts.pid)return;
   const st=S.ts;S.ts=null;
-  if(st.done||Date.now()<S.lock)return;
+  if(st.done||!S.play||S.busy||Date.now()<S.lock)return;
   tap(st.r,st.c);
  });
  t.addEventListener('pointercancel',e=>{if(S.ts&&e.pointerId===S.ts.pid)S.ts=null});
@@ -167,15 +167,15 @@ function expand(set){
   }}
  return set;
 }
+function floatScore(r,c,p){
+ const e=document.createElement('div');e.className='fs';e.textContent='+'+fa(p);
+ e.style.left=((c+.5)/N*100)+'%';e.style.top=((r+.5)/N*100)+'%';$('fl').appendChild(e);setTimeout(()=>e.remove(),760);
+}
 async function clearCells(set,pts,at){
  S.score+=pts;if(at)floatScore(at.r,at.c,pts);hud();
  set.forEach(k=>{const [r,c]=k.split(',').map(Number);const e=cellEl(r,c);if(e)e.classList.add('m')});
  await sleep(240);
  set.forEach(k=>{const [r,c]=k.split(',').map(Number);S.b[r][c]=null});
-}
-function floatScore(r,c,p){
- const e=document.createElement('div');e.className='fs';e.textContent='+'+fa(p);
- e.style.left=((c+.5)/N*100)+'%';e.style.top=((r+.5)/N*100)+'%';$('fl').appendChild(e);setTimeout(()=>e.remove(),760);
 }
 async function processMatches(groups,wave,swapped){
  // سقف منطقی ضریب موج (حداکثر ×۴) و هم‌راستاسازی پاداش بمب زنجیره‌ای با ضریب
@@ -310,14 +310,7 @@ function copyText(t,okMsg){ // سازگار با مرورگرهای درون‌�
   }catch(err){onPageMsg('کپی خودکار ممکن نشد؛ کد را دستی یادداشت کنید: '+t)}
  }
 }
-let gT;
-function onPageMsg(t){ // v0.4.2: پیام سراسری خارج از همه صفحه‌ها (#msg فقط داخل صفحه بازی دیده می‌شود)
- let g=$('gtoast');
- if(!g){g=document.createElement('div');g.id='gtoast';g.setAttribute('role','status');
-  g.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:90%;background:rgba(13,31,75,.96);color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;font-size:.9rem;line-height:1.7;text-align:center;z-index:100;display:none;box-shadow:0 6px 20px rgba(0,0,0,.4)';
-  document.body.appendChild(g)}
- g.textContent=t;g.style.display='block';clearTimeout(gT);gT=setTimeout(()=>{g.style.display='none'},t.length>40?5000:2200);
-}
+function onPageMsg(t){toast(t,t.length>40?5000:2200)} // #msg سراسری است (fixed) و روی همه‌ی صفحه‌ها دیده می‌شود
 function sendOtp(){
  const p=normPhone($('ph-in').value);$('pe').textContent='';
  if(!/^09\d{9}$/.test(p)){$('pe').textContent='لطفاً یک شماره موبایل معتبر ۱۱ رقمی (شروع با 09) وارد کنید.';return}
@@ -335,7 +328,7 @@ function verifyOtp(){
  else if(S.score>u.bestScore){u.bestScore=S.score;if(u.spinsUsed===0)u.spinsEarned=Math.max(u.spinsEarned,S.earned)}
  saveR(rs);
  S.track=u.trackingCode;S.rem=u.spinsEarned-u.spinsUsed;S.won=[...u.prizesWon];
- if(S.rem<=0){modal('m-otp',false);summary();return}
+ if(S.rem<=0){modal('m-otp',false);summary();onPageMsg('این شماره قبلاً در کمپین شرکت کرده و شانس‌هایش تمام شده؛ جوایز ثبت‌شده‌ات همین‌جاست.');return}
  modal('m-otp',false);setupSpin();show('spin');
 }
 
@@ -367,8 +360,9 @@ function pick(){
   const used=rs.reduce((a,u)=>a+u.prizesWon.filter(p=>p.id===seg.id).length,0);
   if(used>=seg.cap){const f=CFG.segs.findIndex(s=>s.id===seg.fb);if(f>-1)seg=CFG.segs[f]}
  }
- const idxs=SLICES.map((sid,k)=>sid===seg.id?k:-1).filter(k=>k>=0);
- const slice=idxs[Math.floor(RNG()*idxs.length)]||0;
+ let idxs=SLICES.map((sid,k)=>sid===seg.id?k:-1).filter(k=>k>=0);
+ if(!idxs.length){seg=segById('empty');idxs=SLICES.map((sid,k)=>sid===seg.id?k:-1).filter(k=>k>=0)} // گارد: جایزه‌ی بدون اسلایس هرگز به اسلایس ۰ نمی‌افتد
+ const slice=idxs[Math.floor(RNG()*idxs.length)];
  return {slice,seg};
 }
 function spin(){
@@ -420,13 +414,12 @@ function csv(){
 }
 
 // ---------- اتصال رویدادها ----------
-$('ph-in').maxLength=18;$('ph-in').setAttribute('autocomplete','tel');$('ot-in').setAttribute('autocomplete','one-time-code');$('ot-in').setAttribute('inputmode','numeric');
 $('b-start').onclick=startGame;$('b-re').onclick=startGame;
 $('b-otp').onclick=()=>{modal('m-up',false);$('o1').style.display='block';$('o2').style.display='none';$('pe').textContent='';modal('m-otp',true)};
 $('b-send').onclick=sendOtp;$('b-ver').onclick=verifyOtp;
 $('b-chg').onclick=()=>{$('o1').style.display='block';$('o2').style.display='none'};
 $('b-spin').onclick=spin;
-$('pl').addEventListener('click',e=>{const b=e.target.closest('.cpy');if(b)copyText('کد تخفیف روال: '+b.dataset.code,'کد کپی شد!')});
+$('pl').addEventListener('click',e=>{const b=e.target.closest('.cpy');if(b)copyText(b.dataset.code,'کد کپی شد!')});
 $('b-copy').onclick=()=>copyText('کمپین یلدا ۱۴۰۵ روال\nکد رهگیری: '+S.track+'\nجوایز: '+S.won.map(p=>p.code?p.title+' ('+p.code+')':p.title).join('، '),'کد رهگیری و جوایز کپی شد!');
 $('b-share').onclick=()=>{
  const t='من توی بازی کرش یلدا ۱۴۰۵ روال شرکت کردم! تو هم شانستو امتحان کن: https://reevaal.ir';

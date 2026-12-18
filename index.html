@@ -9,9 +9,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%239E1B32'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23D4AF37'/%3E%3C/svg%3E">
 <meta property="og:title" content="کرش یلدا ۱۴۰۵ — روال">
 <meta property="og:description" content="۹۰ ثانیه بازی کن، امتیاز جمع کن و گردونه جوایز یلدا رو بچرخون! 🎡">
-<meta property="og:image" content="./og-image.png">
+<meta property="og:image" content="https://aminnewbe.github.io/ReevaalCrushYalda1405/og-image.png">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=0.4.3">
 </head>
 <body>
 <div class="app">
@@ -29,7 +29,7 @@
 <section id="s-game" class="screen">
 <div class="hud"><div><small>زمان باقی‌مانده</small><b id="tm">۰۱:۳۰</b></div><div><small>امتیاز شما</small><b id="sc">۰</b></div><div><small>شانس گردونه</small><b id="sp">۱ شانس</b></div></div>
 <div class="prog"><div class="pi"><span id="ph">شانس‌های گردونه با امتیازت زنده به‌روز می‌شود</span><span id="pp">۰٪</span></div><div class="pt"><div id="pb"></div></div></div>
-<div class="bw"><div id="board"></div><div id="fl"></div><div id="msg"></div><div id="smsg" style="display:none">بُر خوردن خودکار جدول</div></div>
+<div class="bw"><div id="board"></div><div id="fl"></div><div id="smsg" style="display:none">بُر خوردن خودکار جدول</div></div>
 <div class="lgd"><span>۴ تایی = بمب انار (انفجار سطر/ستون)</span><span>۵ تایی = دیوان حافظ</span></div>
 </section>
 
@@ -61,11 +61,11 @@
 
 <div id="m-otp" class="mb"><div class="mc"><div class="em">📱</div><h2>ثبت امتیاز و ورود سریع</h2>
 <p class="sub">برای ذخیره امتیاز و چرخاندن گردونه، شماره موبایلت رو وارد کن. (هر شماره فقط یک‌بار جایزه می‌گیرد)</p>
-<div id="o1"><div class="fg"><label>شماره موبایل (۱۱ رقمی)</label><input id="ph-in" class="in" type="tel" maxlength="11" placeholder="09123456789"></div>
+<div id="o1"><div class="fg"><label>شماره موبایل (۱۱ رقمی)</label><input id="ph-in" class="in" type="tel" autocomplete="tel" placeholder="09123456789"></div>
 <label class="pvline"><input type="checkbox" id="pv"> با ثبت شماره، شرایط کمپین و <a href="https://reevaal.ir" target="_blank" rel="noopener">حریم خصوصی روال</a> را می‌پذیرم.</label>
 <p id="pe" class="er"></p><button id="b-send" class="btn p">ارسال کد تایید ۴ رقمی</button></div>
 <div id="o2" style="display:none"><div id="dvw" class="demo" style="display:none">کد تایید آزمایشی (محیط آزمایشی): <b id="dv">1234</b></div>
-<div class="fg"><label>کد تایید را وارد کنید</label><input id="ot-in" class="in o" type="tel" maxlength="4" placeholder="----"></div>
+<div class="fg"><label>کد تایید را وارد کنید</label><input id="ot-in" class="in o" type="tel" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="----"></div>
 <p id="oe" class="er"></p><button id="b-ver" class="btn p">تایید و ورود به گردونه</button>
 <button id="b-chg" class="btn gh">تغییر شماره موبایل</button></div></div></div>
 
@@ -75,6 +75,7 @@
 <button id="b-csv" class="btn p">دانلود فایل اکسل (CSV)</button>
 <button id="b-clr" class="btn d">پاک کردن داده‌های تست</button>
 <button id="b-cl" class="btn gh">بستن</button></div></div>
-<script src="script.js"></script>
+<div id="msg"></div>
+<script src="script.js?v=0.4.3"></script>
 </body>
 </html>

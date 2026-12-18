@@ -1,0 +1,6 @@
+v0.5.0 revised review build (same version, cache revision r2)
+- Board stabilization before unlocking input; initial minimum three legal swaps. Special tiles independent of normal matches; free swap activates bomb. Bounded rebuild preserves specials during stabilization.
+- Round score: 10/20/30/40 per match; integer cascade multiplier capped at 4; bomb 25, double bomb 50, rainbow 50. Thresholds 0/200/600, max three tokens; provisional.
+- Phone field limited to 11 digits, paste normalization, consent and format gate.
+- Conditional summary: no tracking or prize copy for non-winners; discount copy per code; tracking only for demo draw entry.
+- Start guide collapsed; config separated; standalone preview generator included.

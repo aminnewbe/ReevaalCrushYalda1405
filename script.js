@@ -1,9 +1,9 @@
 /* =========================================================
- کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.4.3 (بر پایه‌ی v0.4.2)
+ کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.5.0 (بر پایه‌ی v0.4.2)
  طبق «سند مرجع ویرایش‌های فنی و محصولی v0.4»
  ========================================================= */
 
-const BUILD='v0.4.3';
+const BUILD='v0.5.0';
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const SEED = new URLSearchParams(location.search).get('seed');
 
@@ -11,24 +11,6 @@ const SEED = new URLSearchParams(location.search).get('seed');
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const RNG = SEED!==null ? mulberry32(parseInt(SEED)||1) : Math.random;
 
-const CFG={
- grid:7,dur:90,otp:'1234',key:'reevaal_yalda_participants',
- // نگاشت موقت نمادها (فنجان→قوری، سیب→آلبالو) تا تحویل SVG اختصاصی
- items:['🍉','🍒','🌰','📖','🕯️','🫖'],
- miles:[{min:0,spins:1,name:'پایه'},{min:1500,spins:2,name:'عالی'},{min:2500,spins:3,name:'فوق‌العاده (سقف)'}],
- // وزن‌های متعادل‌شده v0.4 (جمع = ۱۰۰) — در نسخه عملیاتی به سرور منتقل می‌شود
- // v0.4.1: برچسب کوتاه گردونه واحد پول دارد (قبلاً «۵۰۰ تومن» بود که ۵۰۰ تومان خوانده می‌شد)
- segs:[
-  {id:'disc50', label:'کد تخفیف ۵۰٪ خدمات روال', short:'تخفیف ۵۰٪', w:22, color:'#FF6600', tc:'#fff', type:'discount', code:'YALDA50'},
-  {id:'cash500', label:'جایزه نقدی ۵۰۰ هزار تومانی', short:'۵۰۰ هزار تومان', w:2, color:'#D4AF37', tc:'#221F1F', type:'cash', cap:2, fb:'disc200'},
-  {id:'respin', label:'شانس چرخش مجدد (+۱)', short:'شانس مجدد +۱', w:12, color:'#588157', tc:'#fff', type:'respin'},
-  {id:'disc200', label:'کد تخفیف ۲۰۰ هزار تومانی روال', short:'تخفیف ۲۰۰ هزار', w:28, color:'#132D6B', tc:'#fff', type:'discount', code:'YALDA200K'},
-  {id:'empty', label:'یلدا مبارک — ایشالا دفعه بعد خوش‌شانس باشی!', short:'یلدا مبارک', w:26, color:'#221F1F', tc:'#fff', type:'empty'},
-  {id:'cash100', label:'جایزه نقدی ۱۰۰ هزار تومانی', short:'۱۰۰ هزار تومان', w:10, color:'#9E1B32', tc:'#fff', type:'cash', cap:5, fb:'disc200'}
- ],
- // چیدمان ۱۲ اسلایس ۳۰ درجه‌ای (تعداد هر جایزه طبق سند؛ ترتیب برای تناوب رنگی)
- sliceOrder:['disc50','respin','disc200','empty','cash100','disc50','cash500','disc200','respin','disc200','empty','cash100']
-};
 const SLICES=CFG.sliceOrder, NSL=SLICES.length;
 const segById=id=>CFG.segs.find(s=>s.id===id);
 
@@ -54,7 +36,7 @@ function spinsFor(sc){let s=1;CFG.miles.forEach(m=>{if(sc>=m.min)s=m.spins});ret
 function hud(){
  const m=String(Math.floor(S.left/60)).padStart(2,'0'),s=String(S.left%60).padStart(2,'0');
  $('tm').textContent=fa(m)+':'+fa(s);$('tm').classList.toggle('u',S.left<=10&&S.play);
- $('sc').textContent=fa(S.score);S.earned=spinsFor(S.score);$('sp').textContent=fa(S.earned)+' شانس';
+ $('sc').textContent=fa(S.score);S.earned=spinsFor(S.score);$('sp').textContent=fa(S.earned)+' انار';$('tokens').innerHTML=Array.from({length:3},(_,i)=>'<img class="'+(i<S.earned?'earned':'locked')+'" src="assets/tiles/bomb.webp" alt="">').join('');
  if(S.play&&S.earned>S.lastSp){const top=CFG.miles[CFG.miles.length-1].spins;toast(S.earned>=top?'فوق‌العاده! سقف '+fa(top)+' شانس رو باز کردی 🎉':'عالی! +۱ شانس اضافه گرفتی 🎯',1500)}
  S.lastSp=S.earned;
  let pct,hint;const M=CFG.miles,idx=M.reduce((a,m,i)=>S.score>=m.min?i:a,0);
@@ -72,16 +54,17 @@ function ensureBoard(){
   bindCell(t,r,c);el.appendChild(t);S.cells.push(t);
  }
 }
-function render(){ // به‌روزرسانی تفاضلی: فقط متن و کلاس‌های تغییریافته
+function render(){ const drops=[]; // به‌روزرسانی تفاضلی: فقط متن و کلاس‌های تغییریافته
  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
   const x=S.b[r][c],t=cellEl(r,c);
   const cl='t t'+x.type+(x.sp==='bomb'?' bomb':'')+(x.sp==='rb'?' rb':'')+(S.sel&&S.sel.r===r&&S.sel.c===c?' sel':'');
   if(t.className!==cl)t.className=cl;
-  const tx=x.sp==='rb'?'🔮':CFG.items[x.type];
-  if(t.textContent!==tx)t.textContent=tx;
+  const tx=x.sp==='bomb'?'bomb':x.sp==='rb'?'hafez':CFG.items[x.type];
+  if(t.dataset.tile!==tx){t.dataset.tile=tx;const im=document.createElement('img');im.src='assets/tiles/'+tx+'.webp';im.alt='';im.draggable=false;t.replaceChildren(im)}
   // v0.4.1: انیمیشن سقوط هر بار از نو شروع می‌شود (کلاس fall قبلی حذف و دوباره اضافه می‌شود)
-  if(x.drop){t.style.setProperty('--dy',x.drop+'');void t.offsetWidth;t.classList.add('fall');x.drop=0}
+  if(x.drop){t.style.setProperty('--dy',x.drop+'');t.classList.remove('fall');drops.push(t);x.drop=0}
  }
+ if(drops.length){void $('board').offsetWidth;drops.forEach(t=>t.classList.add('fall'))}
 }
 function clearSelClass(){S.cells&&S.cells.forEach(t=>t.classList.remove('sel'))}
 
@@ -128,28 +111,47 @@ function tap(r,c){
 // ---------- منطق تطبیق و ویژه‌ها ----------
 function matchesAt(){
  const g=[];
- for(let r=0;r<N;r++){let c=0;while(c<N){const hc=S.b[r][c],t=hc&&hc.sp!=='rb'?hc.type:null;let l=1;while(c+l<N&&S.b[r][c+l]&&S.b[r][c+l].sp!=='rb'&&S.b[r][c+l].type===t)l++;
+ for(let r=0;r<N;r++){let c=0;while(c<N){const hc=S.b[r][c],t=hc&&!hc.sp?hc.type:null;let l=1;while(c+l<N&&S.b[r][c+l]&&!S.b[r][c+l].sp&&S.b[r][c+l].type===t)l++;
   if(l>=3&&t!==null){const cells=[];for(let k=0;k<l;k++)cells.push({r,c:c+k});g.push({cells,len:l,type:t,o:'H'})}c+=l}}
- for(let c=0;c<N;c++){let r=0;while(r<N){const hc=S.b[r][c],t=hc&&hc.sp!=='rb'?hc.type:null;let l=1;while(r+l<N&&S.b[r+l][c]&&S.b[r+l][c].sp!=='rb'&&S.b[r+l][c].type===t)l++;
+ for(let c=0;c<N;c++){let r=0;while(r<N){const hc=S.b[r][c],t=hc&&!hc.sp?hc.type:null;let l=1;while(r+l<N&&S.b[r+l][c]&&!S.b[r+l][c].sp&&S.b[r+l][c].type===t)l++;
   if(l>=3&&t!==null){const cells=[];for(let k=0;k<l;k++)cells.push({r:r+k,c});g.push({cells,len:l,type:t,o:'V'})}r+=l}}
  return g;
 }
 function swapC(a,b){const t=S.b[a.r][a.c];S.b[a.r][a.c]=S.b[b.r][b.c];S.b[b.r][b.c]=t}
-function hasMoves(){
- for(let r=0;r<N;r++)for(let c=0;c<N;c++){
-  if(S.b[r][c].sp==='rb')return true;
-  for(const [dr,dc] of [[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;
-   if(S.b[r][c].sp==='bomb'&&S.b[r2][c2].sp==='bomb')return true;
-   swapC({r,c},{r:r2,c:c2});const ok=matchesAt().length>0;swapC({r,c},{r:r2,c:c2});if(ok)return true}}
- return false;
+function countMoves(limit=Infinity){
+ let count=0;
+ for(let r=0;r<N;r++)for(let c=0;c<N;c++)for(const [dr,dc] of [[0,1],[1,0]]){
+  const r2=r+dr,c2=c+dc;if(r2>=N||c2>=N)continue;
+  const a={r,c},b={r:r2,c:c2};let ok=!!(S.b[r][c].sp||S.b[r2][c2].sp);
+  if(!ok){swapC(a,b);ok=matchesAt().length>0;swapC(a,b)}
+  if(ok&&++count>=limit)return count;
+ }return count;
+}
+function hasMoves(){return countMoves(1)>0}
+function stabilize(){
+ if(!matchesAt().length&&hasMoves())return;
+ const specials=S.b.flat().filter(x=>x&&x.sp);
+ // Rebuild normal tiles, preserve every special. A deterministic pattern is the bounded fallback.
+ initBoard();
+ specials.forEach((x,i)=>{S.b[Math.floor(i/N)][i%N]=x});
+ // If special insertion creates matches, remove them by changing ordinary cells only.
+ // Dense special boards can be made match-free by treating specials as independent types.
+ if(matchesAt().length||!hasMoves()){
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!S.b[r][c].sp)S.b[r][c]={type:(r+2*c)%CFG.items.length,sp:null};
+  if(!hasMoves()) { // no specials implies a fresh board is safe
+   initBoard();
+  }
+ }
+ if(matchesAt().length||!hasMoves())throw Error('board invariant');
 }
 function initBoard(){
- do{
+ let attempts=0; do{
   S.b=Array.from({length:N},()=>Array.from({length:N},()=>({type:rnd(),sp:null})));
   for(let r=0;r<N;r++)for(let c=0;c<N;c++){
    while((c>=2&&S.b[r][c].type===S.b[r][c-1].type&&S.b[r][c].type===S.b[r][c-2].type)||(r>=2&&S.b[r][c].type===S.b[r-1][c].type&&S.b[r][c].type===S.b[r-2][c].type))S.b[r][c].type=rnd();
   }
- }while(!hasMoves()||matchesAt().length);
+ }while((countMoves(3)<3||matchesAt().length)&&++attempts<100);
+ if(countMoves(3)<3||matchesAt().length){S.b=Array.from({length:N},(_,r)=>Array.from({length:N},(_,c)=>({type:(r+2*c)%6,sp:null})));for(let r of [0,2,4]){S.b[r][0].type=0;S.b[r][1].type=1;S.b[r][2].type=0;S.b[r+1][1].type=0;} if(matchesAt().length||countMoves(3)<3)throw Error("initial board invariant");}
 }
 function gravity(){
  for(let c=0;c<N;c++){let w=N-1;
@@ -179,7 +181,7 @@ async function clearCells(set,pts,at){
 }
 async function processMatches(groups,wave,swapped){
  // سقف منطقی ضریب موج (حداکثر ×۴) و هم‌راستاسازی پاداش بمب زنجیره‌ای با ضریب
- const mult=Math.min(Math.pow(1.5,wave-1),4);
+ const mult=Math.min(wave,CFG.scoring.maxCombo);
  const clear=new Set(),spawn=[];let pts=0;const usedSpawn=new Set();
  const par=groups.map((_,i)=>i),find=i=>par[i]===i?i:(par[i]=find(par[i]));
  for(let i=0;i<groups.length;i++)for(let j=i+1;j<groups.length;j++){
@@ -192,7 +194,7 @@ async function processMatches(groups,wave,swapped){
  const list=Object.values(mg);
  list.forEach(g=>{
   const len=g.cells.length,rb=len>=5,bomb=len===4;
-  pts+=Math.round((rb?100:bomb?60:30)*mult);
+  pts+=CFG.scoring.match[Math.min(len-3,3)]*mult;
   g.cells.forEach(x=>clear.add(x.r+','+x.c));
   if(rb||bomb){
    let pos=g.cells.find(x=>swapped.some(s=>s.r===x.r&&s.c===x.c)&&!usedSpawn.has(x.r+','+x.c))||g.cells.find(x=>!usedSpawn.has(x.r+','+x.c))||g.cells[Math.floor(len/2)];
@@ -201,14 +203,14 @@ async function processMatches(groups,wave,swapped){
   }
  });
  const before=clear.size;expand(clear);
- pts+=Math.round((clear.size-before)*10*mult);
+ pts+=[...clear].filter(k=>{const [r,c]=k.split(",").map(Number);return S.b[r][c].sp==='bomb'}).length*CFG.scoring.bomb*mult;
  await clearCells(clear,pts,list[0].cells[0]);
  spawn.forEach(s=>{S.b[s.r][s.c]={type:s.type,sp:s.sp,dir:s.dir}});
  gravity();render();await sleep(230);
 }
 async function cascades(w){
  let m=matchesAt();
- while(m.length){await processMatches(m,w,[]);w++;m=matchesAt()}
+ while(m.length&&w<=30){await processMatches(m,w,[]);w++;m=matchesAt()}if(m.length){stabilize();render()}
 }
 async function rainbowSwap(a,b){
  const A=S.b[a.r][a.c],B=S.b[b.r][b.c];
@@ -223,58 +225,51 @@ async function rainbowSwap(a,b){
    expand(clear);
   }
  }
- await clearCells(clear,clear.size*15,b);
+ await clearCells(clear,CFG.scoring.rainbow,b);
  gravity();render();await sleep(230);
 }
 async function swap(a,b){
+ if(!S.play||S.busy||Date.now()>=S.endAt)return;
+ try{
  S.busy=true;
  const A=S.b[a.r][a.c],B=S.b[b.r][b.c];
  swapC(a,b);render();
- if(A.sp==='rb'||B.sp==='rb'){await rainbowSwap(a,b);await cascades(2);end_turn();return}
+ if(A.sp==='rb'||B.sp==='rb'){await rainbowSwap(a,b);await cascades(2);await end_turn();return}
  if(A.sp==='bomb'&&B.sp==='bomb'){
   const bwEl=document.querySelector('.bw');
   if(RNG()<0.7){ // ۷۰٪ صلیبی
    const clear=new Set();for(let i=0;i<N;i++){clear.add(b.r+','+i);clear.add(i+','+b.c)}
-   expand(clear);await clearCells(clear,clear.size*12,b);
+   expand(clear);await clearCells(clear,CFG.scoring.bomb*2,b);
   }else{ // ۳۰٪ ناحیه ۳×۳ ویژه
    const clear=new Set();
    for(let r=b.r-1;r<=b.r+1;r++)for(let c=b.c-1;c<=b.c+1;c++)if(r>=0&&r<N&&c>=0&&c<N)clear.add(r+','+c);
-   expand(clear);await clearCells(clear,clear.size*15,b);
+   expand(clear);await clearCells(clear,CFG.scoring.bomb*2,b);
    if(bwEl){bwEl.classList.add('boom3');setTimeout(()=>bwEl.classList.remove('boom3'),650)}
   }
-  gravity();render();await sleep(230);await cascades(2);end_turn();return;
+  gravity();render();await sleep(230);await cascades(2);await end_turn();return;
  }
+ if(A.sp==='bomb'||B.sp==='bomb'){const pos=A.sp==='bomb'?b:a;const clear=expand(new Set([pos.r+','+pos.c]));await clearCells(clear,CFG.scoring.bomb,pos);gravity();render();await sleep(230);await cascades(2);await end_turn();return}
  const m=matchesAt();
  if(!m.length){
   [a,b].forEach(p=>{const e=cellEl(p.r,p.c);if(e)e.classList.add('bad')});
-  await sleep(280);swapC(a,b);render();S.busy=false;
+  await sleep(280);swapC(a,b);render();
   if(S.left<=0&&S.play)endGame();
   return;
  }
- await processMatches(m,1,[a,b]);await cascades(2);end_turn();
+ await processMatches(m,1,[a,b]);await cascades(2);await end_turn();
+ }catch(e){console.error(e);initBoard();render();toast("خطای حرکت؛ جدول بازسازی شد",2000)}finally{if(S.play){stabilize();render()}S.busy=false;if(S.play&&Date.now()>=S.endAt)endGame()}
 }
 async function end_turn(){
- if(!hasMoves()){
-  shuffleMsg(true);await sleep(900);
-  do{
-   const f=S.b.flat();
-   for(let i=f.length-1;i>0;i--){const j=Math.floor(RNG()*(i+1));[f[i],f[j]]=[f[j],f[i]]}
-   for(let r=0;r<N;r++)for(let c=0;c<N;c++)S.b[r][c]=f[r*N+c];
-  }while(!hasMoves()||matchesAt().length);
-  S.sel=null;clearSelClass(); // پاک‌سازی انتخاب فعال پس از بُر خوردن
-  shuffleMsg(false);
- }
- render();S.busy=false;
+ stabilize();S.sel=null;clearSelClass();render();
  if(S.left<=0&&S.play)endGame();
 }
-
 // ---------- چرخه عمر بازی ----------
 function startGame(){
  clearInterval(S.iv);S.lastSp=1;S.score=0;S.left=CFG.dur;S.play=true;S.busy=false;S.sel=null;S.ts=null;
  S.lock=Date.now()+200; // محافظت ۲۰۰ms: لمس مضاعف روی دکمه شروع سوایپ حساب نمی‌شود
  const bwEl0=document.querySelector('.bw');if(bwEl0)bwEl0.classList.remove('boom3');
- S.endAt=Date.now()+CFG.dur*1000; // تایمر مبتنی بر ساعت واقعی
- initBoard();ensureBoard();clearSelClass();render();hud();modal('m-up',false);show('game');
+  // تایمر مبتنی بر ساعت واقعی
+ initBoard();ensureBoard();clearSelClass();render();hud();modal('m-up',false);show('game');S.endAt=Date.now()+CFG.dur*1000;
  S.iv=setInterval(()=>{S.left=Math.max(0,Math.ceil((S.endAt-Date.now())/1000));hud();if(S.left<=0){clearInterval(S.iv);if(!S.busy)endGame()}},1000);
 }
 function endGame(){
@@ -313,25 +308,13 @@ function copyText(t,okMsg){ // سازگار با مرورگرهای درون‌�
 function onPageMsg(t){toast(t,t.length>40?5000:2200)} // #msg سراسری است (fixed) و روی همه‌ی صفحه‌ها دیده می‌شود
 function sendOtp(){
  const p=normPhone($('ph-in').value);$('pe').textContent='';
- if(!/^09\d{9}$/.test(p)){$('pe').textContent='لطفاً یک شماره موبایل معتبر ۱۱ رقمی (شروع با 09) وارد کنید.';return}
- if(!$('pv').checked){$('pe').textContent='لطفاً ابتدا شرایط کمپین و حریم خصوصی را بپذیرید.';return}
- S.phone=p;
- if(DEBUG){$('dvw').style.display='block';$('dv').textContent=CFG.otp}else{$('dvw').style.display='none'}
- $('o1').style.display='none';$('o2').style.display='block';$('ot-in').value='';$('ot-in').focus();
-}
-function verifyOtp(){
- $('oe').textContent='';
- if(norm($('ot-in').value)!==CFG.otp){$('oe').textContent='کد تایید نادرست است. دوباره تلاش کن.';return}
- const rs=getR();let u=rs.find(r=>r.phone===S.phone);
- if(!u){let tc;do{tc=trackCode()}while(rs.some(r=>r.trackingCode===tc));
-  u={phone:S.phone,bestScore:S.score,spinsEarned:S.earned,spinsUsed:0,prizesWon:[],trackingCode:tc,timestamp:new Date().toISOString()};rs.push(u)}
- else if(S.score>u.bestScore){u.bestScore=S.score;if(u.spinsUsed===0)u.spinsEarned=Math.max(u.spinsEarned,S.earned)}
- saveR(rs);
- S.track=u.trackingCode;S.rem=u.spinsEarned-u.spinsUsed;S.won=[...u.prizesWon];
- if(S.rem<=0){modal('m-otp',false);summary();onPageMsg('این شماره قبلاً در کمپین شرکت کرده و شانس‌هایش تمام شده؛ جوایز ثبت‌شده‌ات همین‌جاست.');return}
+ if(!/^09\d{9}$/.test(p)){$('pe').textContent='شماره آزمایشی معتبر وارد کنید.';return}
+ if(!$('pv').checked){$('pe').textContent='شرایط نمونه را بپذیرید.';return}
+ const rs=getR();if(rs.some(r=>r.phone===p)){$('pe').textContent='این شماره در این مرورگر قبلاً ثبت شده؛ شماره آزمایشی دیگری وارد کنید.';return}
+ S.phone=p;S.track='';S.rem=S.earned;S.won=[];S.respins=0;
+ rs.push({phone:p,bestScore:S.score,spinsEarned:S.earned,spinsUsed:0,respins:0,prizesWon:[],trackingCode:S.track,timestamp:new Date().toISOString()});saveR(rs);
  modal('m-otp',false);setupSpin();show('spin');
 }
-
 // ---------- گردونه ۱۲ اسلایسه ----------
 function drawWheel(){
  const cv=$('wc'),x=cv.getContext('2d'),arc=2*Math.PI/NSL,cx=160,rad=cx-4,dpr=2;
@@ -356,10 +339,11 @@ function pick(){
  for(;i<CFG.segs.length;i++){if(r<CFG.segs[i].w)break;r-=CFG.segs[i].w}
  if(i>=CFG.segs.length)i=0;
  let seg=CFG.segs[i];
- if(seg.type==='cash'){
+ if(seg.type==='draw'){
   const used=rs.reduce((a,u)=>a+u.prizesWon.filter(p=>p.id===seg.id).length,0);
   if(used>=seg.cap){const f=CFG.segs.findIndex(s=>s.id===seg.fb);if(f>-1)seg=CFG.segs[f]}
  }
+ if(seg.type==='respin'&&S.respins>=1)seg=segById('empty');
  let idxs=SLICES.map((sid,k)=>sid===seg.id?k:-1).filter(k=>k>=0);
  if(!idxs.length){seg=segById('empty');idxs=SLICES.map((sid,k)=>sid===seg.id?k:-1).filter(k=>k>=0)} // گارد: جایزه‌ی بدون اسلایس هرگز به اسلایس ۰ نمی‌افتد
  const slice=idxs[Math.floor(RNG()*idxs.length)];
@@ -371,8 +355,8 @@ function spin(){
  const {slice,seg}=pick();
  const rs=getR(),u=rs.find(r=>r.phone===S.phone);
  S.rem--;if(u)u.spinsUsed++;
- if(seg.type==='respin'){S.rem++;if(u)u.spinsEarned++}
- else{const pr={id:seg.id,title:seg.label,code:seg.code||null,type:seg.type,time:new Date().toISOString()};S.won.push(pr);if(u)u.prizesWon.push(pr)}
+ if(seg.type==='respin'){S.rem++;S.respins++;if(u)u.respins++}
+ else{const pr={id:seg.id,title:seg.label,code:seg.code||null,type:seg.type,time:new Date().toISOString()};S.won.push(pr);if(u)u.prizesWon.push(pr);if(seg.type==='draw'&&!S.track){S.track=trackCode();if(u)u.trackingCode=S.track}}
  saveR(rs); // ثبت فوری نتیجه قبل از انیمیشن
  const sd=360/NSL,center=slice*sd+sd/2;
  const target=(360-center)%360,cur=((S.rot%360)+360)%360,delta=(target-cur+360)%360;
@@ -386,17 +370,15 @@ function spin(){
  },4300);
 }
 function summary(){
- $('sm-ph').textContent=S.phone;$('sm-tr').textContent=S.track;
- const l=$('pl');l.innerHTML='';
- S.won.forEach(p=>{
-  const li=document.createElement('li');if(p.type==='empty')li.className='e';
-  const sp=document.createElement('span');sp.textContent=p.code?p.title+' — کد: '+p.code:p.title;li.appendChild(sp);
-  if(p.code){const b=document.createElement('button');b.className='cpy';b.type='button';b.dataset.code=p.code;b.textContent='کپی';li.appendChild(b)}
-  l.appendChild(li);
- });
+ const prizes=S.won.filter(p=>p.type!=='empty');const draw=prizes.some(p=>p.type==='draw');
+ $('sum-title').textContent=prizes.length?'یلدات مبارک! نتیجه شانس‌های تو':'یلدات مبارک!';
+ $('sum-note').textContent=prizes.length?'نتایج آزمایشی هستند و اعتبار واقعی ندارند.':'این بار شانس باهات یار نبود؛ ممنون که کنارمون بودی!';
+ $('sum-score').textContent=fa(S.score);$('sum-tokens').textContent=fa(S.earned);
+ $('sum-track').hidden=!draw;$('sm-tr').textContent=draw?S.track:'';$('b-copy').hidden=!draw;
+ const l=$('pl');l.replaceChildren();
+ prizes.forEach(p=>{const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=p.code?p.title+' — کد: '+p.code:p.title;li.appendChild(sp);if(p.code){const b=document.createElement('button');b.className='cpy';b.type='button';b.dataset.code=p.code;b.textContent='کپی کد تخفیف';li.appendChild(b)}l.appendChild(li)});
  show('sum');
 }
-
 // ---------- ادمین و CSV (فقط در محیط آزمایشی با ?debug) ----------
 function admin(){
  const rs=getR();$('at-n').textContent=fa(rs.length);const tb=$('at-b');tb.innerHTML='';
@@ -414,16 +396,24 @@ function csv(){
 }
 
 // ---------- اتصال رویدادها ----------
-$('b-start').onclick=startGame;$('b-re').onclick=startGame;
-$('b-otp').onclick=()=>{modal('m-up',false);$('o1').style.display='block';$('o2').style.display='none';$('pe').textContent='';modal('m-otp',true)};
-$('b-send').onclick=sendOtp;$('b-ver').onclick=verifyOtp;
-$('b-chg').onclick=()=>{$('o1').style.display='block';$('o2').style.display='none'};
+$('b-start').disabled=true;async function preload(){try{await Promise.all([...CFG.items,'bomb'].map(async n=>{const im=new Image();im.src='assets/tiles/'+n+'.webp';await im.decode()}));$('b-start').disabled=false;$('b-start').textContent='شروع بازی ۹۰ ثانیه‌ای';$('b-start').onclick=startGame}catch(e){$('b-start').disabled=false;$('b-start').textContent='خطای بارگذاری؛ تلاش مجدد';$('b-start').onclick=()=>{$('b-start').disabled=true;preload()}}}preload();$('b-re').onclick=startGame;
+$('b-otp').onclick=()=>{modal('m-up',false);$('o1').style.display='block';updatePhone();modal('m-otp',true)};
+const phoneInput=$('ph-in');
+function updatePhone(){
+ const p=phoneInput.value; $('phone-count').textContent=fa(p.length)+' از ۱۱ رقم';
+ $('b-send').disabled=!/^09\d{9}$/.test(p)||!$('pv').checked;
+ $('pe').textContent=p.length>=2&&!p.startsWith('09')?'شماره باید با ۰۹ شروع شود.':'';
+}
+phoneInput.addEventListener('input',()=>{phoneInput.value=norm(phoneInput.value).replace(/\D/g,'').slice(0,11);updatePhone()});
+phoneInput.addEventListener('paste',e=>{e.preventDefault();const p=normPhone(e.clipboardData.getData('text'));if(/^09\d{9}$/.test(p)){phoneInput.value=p;updatePhone()}else{$('pe').textContent='شماره کامل و معتبر وارد کنید.'}});
+$('pv').addEventListener('change',updatePhone);updatePhone();$('b-send').onclick=sendOtp;
+
 $('b-spin').onclick=spin;
 $('pl').addEventListener('click',e=>{const b=e.target.closest('.cpy');if(b)copyText(b.dataset.code,'کد کپی شد!')});
-$('b-copy').onclick=()=>copyText('کمپین یلدا ۱۴۰۵ روال\nکد رهگیری: '+S.track+'\nجوایز: '+S.won.map(p=>p.code?p.title+' ('+p.code+')':p.title).join('، '),'کد رهگیری و جوایز کپی شد!');
+$('b-copy').onclick=()=>copyText(S.track,'کد رهگیری کپی شد!');
 $('b-share').onclick=()=>{
- const t='من توی بازی کرش یلدا ۱۴۰۵ روال شرکت کردم! تو هم شانستو امتحان کن: https://reevaal.ir';
- if(navigator.share){navigator.share({title:'کرش یلدا ۱۴۰۵ — روال',text:t,url:'https://reevaal.ir'}).catch(()=>{})}
+ const t='من توی بازی کرش یلدا ۱۴۰۵ روال شرکت کردم! تو هم شانستو امتحان کن: https://aminnewbe.github.io/ReevaalCrushYalda1405/';
+ if(navigator.share){navigator.share({title:'کرش یلدا ۱۴۰۵ — روال',text:t,url:'https://aminnewbe.github.io/ReevaalCrushYalda1405/'}).catch(()=>{})}
  else copyText(t,'متن و لینک دعوت کپی شد!');
 };
 if(DEBUG){$('b-adm').style.display='inline-block';$('b-adm').onclick=()=>{admin();modal('m-adm',true)};$('b-cl').onclick=()=>modal('m-adm',false);$('b-csv').onclick=csv;$('b-clr').onclick=()=>{if(confirm('تمام رکوردهای آزمایشی پاک شوند؟')){localStorage.removeItem(CFG.key);admin()}}}
@@ -444,4 +434,8 @@ if(DEBUG){
  window.addEventListener('error',e=>showErr(e.message+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno));
  window.addEventListener('unhandledrejection',e=>showErr('Promise: '+((e.reason&&e.reason.message)||e.reason)));
  const f=document.querySelector('footer');if(f){const sp=document.createElement('span');sp.textContent='build '+BUILD;f.appendChild(sp)}
+}
+
+if($('designer')&&(typeof TILE_DATA!=='undefined'||new URLSearchParams(location.search).has('design'))){$('toggle-design').hidden=false;const settings=[['اندازه مهره','--tile-scale','range',92,65,100,'%'],['فاصله','--tile-gap','range',5,0,10,'px'],['گردی','--tile-radius','range',8,0,18,'px'],['هندوانه','--tile-0','color','#e3efdf'],['گیلاس','--tile-1','color','#f8e3e8'],['برگ','--tile-2','color','#f6e2cb'],['حافظ','--tile-3','color','#e1e9f7'],['شمع','--tile-4','color','#fff3cf'],['چای','--tile-5','color','#eaddd0'],['بمب','--tile-bomb','color','#f2cfd6']];for(const [name,key,type,value,min,max,unit] of settings){const l=document.createElement('label'),i=document.createElement('input');l.textContent=name;i.type=type;if(type==='range'){i.min=min;i.max=max}i.value=value;i.dataset.key=key;i.oninput=()=>document.documentElement.style.setProperty(key,i.value+(unit||''));l.append(i);$('controls').append(l)}$('toggle-design').onclick=()=>{const open=$('designer').classList.toggle('open');document.body.classList.toggle('design-open',open)};$('reset-design').onclick=()=>{settings.forEach(([n,k,t,v])=>{document.documentElement.style.removeProperty(k);document.querySelector('[data-key="'+k+'"]').value=v})};
+
 }

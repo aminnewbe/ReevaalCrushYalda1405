@@ -1,4 +1,0 @@
-2026-12-19 — test candidate only
-PASS: Node syntax, 2000 initial boards, 2000 stabilization checks, 9 score boundaries, weight total.
-BLOCKED: Chromium navigation on file:// and HTTP localhost ERR_BLOCKED_BY_ADMINISTRATOR. No browser/mobile/visual or audio listening approval.
-Added crossfade controls, restored prior prizes from local record and reconciled wheel recovery; not end-to-end tested. Local records and snapshots are separate writes, not atomic. Multi-tab and server quota remain open. Motion and QA Studio incomplete. No OTP or production prize authorization. Fonts must be copied by license holder.

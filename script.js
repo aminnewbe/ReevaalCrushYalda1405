@@ -4,6 +4,16 @@
  ========================================================= */
 
 const BUILD='v0.5.0';
+const loadedTiles={};
+function tileURL(n){return loadedTiles[n]||(typeof TILE_DATA!=='undefined'?TILE_DATA[n]:'assets/tiles/'+n+'.webp')}
+function blobURL(data){const [header,encoded]=data.split(',');return URL.createObjectURL(new Blob([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))],{type:header.slice(5).split(';')[0]}))}
+async function loadTile(n){
+ const candidates=[tileURL(n)];
+ if(typeof TILE_FALLBACK!=='undefined'){candidates.push(TILE_FALLBACK[n]);try{candidates.push(blobURL(TILE_DATA[n]),blobURL(TILE_FALLBACK[n]))}catch(e){console.warn(e)}}
+ for(const src of candidates){try{await new Promise((resolve,reject)=>{const im=new Image();const timeout=setTimeout(()=>reject(Error('timeout')),4000);im.onload=()=>{clearTimeout(timeout);if(im.naturalWidth)resolve();else reject(Error('empty image'))};im.onerror=()=>{clearTimeout(timeout);reject(Error('image load'))};im.src=src});loadedTiles[n]=src;return}catch(e){console.warn('Tile retry',n,e.message)}}
+ throw Error('Tile unavailable: '+n);
+}
+
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const SEED = new URLSearchParams(location.search).get('seed');
 
@@ -36,7 +46,7 @@ function spinsFor(sc){let s=1;CFG.miles.forEach(m=>{if(sc>=m.min)s=m.spins});ret
 function hud(){
  const m=String(Math.floor(S.left/60)).padStart(2,'0'),s=String(S.left%60).padStart(2,'0');
  $('tm').textContent=fa(m)+':'+fa(s);$('tm').classList.toggle('u',S.left<=10&&S.play);
- $('sc').textContent=fa(S.score);S.earned=spinsFor(S.score);$('sp').textContent=fa(S.earned)+' انار';$('tokens').innerHTML=Array.from({length:3},(_,i)=>'<img class="'+(i<S.earned?'earned':'locked')+'" src="assets/tiles/bomb.webp" alt="">').join('');
+ $('sc').textContent=fa(S.score);S.earned=spinsFor(S.score);$('sp').textContent=fa(S.earned)+' انار';$('tokens').innerHTML=Array.from({length:3},(_,i)=>'<img class="'+(i<S.earned?'earned':'locked')+'" src="'+tileURL('bomb')+'" alt="">').join('');
  if(S.play&&S.earned>S.lastSp){const top=CFG.miles[CFG.miles.length-1].spins;toast(S.earned>=top?'فوق‌العاده! سقف '+fa(top)+' شانس رو باز کردی 🎉':'عالی! +۱ شانس اضافه گرفتی 🎯',1500)}
  S.lastSp=S.earned;
  let pct,hint;const M=CFG.miles,idx=M.reduce((a,m,i)=>S.score>=m.min?i:a,0);
@@ -60,7 +70,7 @@ function render(){ const drops=[]; // به‌روزرسانی تفاضلی: فق
   const cl='t t'+x.type+(x.sp==='bomb'?' bomb':'')+(x.sp==='rb'?' rb':'')+(S.sel&&S.sel.r===r&&S.sel.c===c?' sel':'');
   if(t.className!==cl)t.className=cl;
   const tx=x.sp==='bomb'?'bomb':x.sp==='rb'?'hafez':CFG.items[x.type];
-  if(t.dataset.tile!==tx){t.dataset.tile=tx;const im=document.createElement('img');im.src='assets/tiles/'+tx+'.webp';im.alt='';im.draggable=false;t.replaceChildren(im)}
+  if(t.dataset.tile!==tx){t.dataset.tile=tx;const im=document.createElement('img');im.src=tileURL(tx);im.alt='';im.draggable=false;t.replaceChildren(im)}
   // v0.4.1: انیمیشن سقوط هر بار از نو شروع می‌شود (کلاس fall قبلی حذف و دوباره اضافه می‌شود)
   if(x.drop){t.style.setProperty('--dy',x.drop+'');t.classList.remove('fall');drops.push(t);x.drop=0}
  }
@@ -396,7 +406,7 @@ function csv(){
 }
 
 // ---------- اتصال رویدادها ----------
-$('b-start').disabled=true;async function preload(){try{await Promise.all([...CFG.items,'bomb'].map(async n=>{const im=new Image();im.src='assets/tiles/'+n+'.webp';await im.decode()}));$('b-start').disabled=false;$('b-start').textContent='شروع بازی ۹۰ ثانیه‌ای';$('b-start').onclick=startGame}catch(e){$('b-start').disabled=false;$('b-start').textContent='خطای بارگذاری؛ تلاش مجدد';$('b-start').onclick=()=>{$('b-start').disabled=true;preload()}}}preload();$('b-re').onclick=startGame;
+$('b-start').disabled=true;async function preload(){try{await Promise.all([...CFG.items,'bomb'].map(loadTile));document.querySelectorAll('img[data-tile-name]').forEach(im=>im.src=tileURL(im.dataset.tileName));$('b-start').disabled=false;$('b-start').textContent='شروع بازی ۹۰ ثانیه‌ای';$('b-start').onclick=startGame}catch(e){console.error(e);$('b-start').disabled=false;$('b-start').textContent='خطای بارگذاری؛ تلاش مجدد';$('b-start').onclick=()=>{$('b-start').disabled=true;preload()}}}preload();$('b-re').onclick=startGame;
 $('b-otp').onclick=()=>{modal('m-up',false);$('o1').style.display='block';updatePhone();modal('m-otp',true)};
 const phoneInput=$('ph-in');
 function updatePhone(){

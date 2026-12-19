@@ -4,3 +4,5 @@ v0.5.0 revised review build (same version, cache revision r2)
 - Phone field limited to 11 digits, paste normalization, consent and format gate.
 - Conditional summary: no tracking or prize copy for non-winners; discount copy per code; tracking only for demo draw entry.
 - Start guide collapsed; config separated; standalone preview generator included.
+
+r3: resilient image loading, PNG and blob fallback in standalone preview; common tile URL resolver; cache revision r3. No gameplay or prize changes.

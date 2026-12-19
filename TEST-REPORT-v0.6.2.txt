@@ -1,0 +1,5 @@
+PASS: node --check script.js, config.js
+PASS: 2000 initial board + 2000 stabilization checks (tests/engine.cjs)
+PASS: preview build
+PENDING: interactive browser/mobile acceptance; Chromium headless invocation timed out.
+Fonts excluded; retain licensed existing assets/fonts.

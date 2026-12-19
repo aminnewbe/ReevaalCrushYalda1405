@@ -1,11 +1,11 @@
 /* =========================================================
- کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.7.6 (بر پایه‌ی v0.4.2)
+ کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.7.7
  طبق «سند مرجع ویرایش‌های فنی و محصولی v0.4»
  ========================================================= */
 
 const BUILD='v'+CFG.version;
 const loadedTiles={};
-function tileURL(n){return loadedTiles[n]||(typeof TILE_DATA!=='undefined'?TILE_DATA[n]:'assets/tiles/'+n+'.webp?v=0.7.6')}
+function tileURL(n){return loadedTiles[n]||(typeof TILE_DATA!=='undefined'?TILE_DATA[n]:'assets/tiles/'+n+'.webp?v=0.7.7')}
 function blobURL(data){const [header,encoded]=data.split(',');return URL.createObjectURL(new Blob([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))],{type:header.slice(5).split(';')[0]}))}
 async function loadTile(n){
  const candidates=[tileURL(n)];
@@ -371,7 +371,7 @@ function enterWheel(){if(!S.earned||S.play||S.counting)return;const p=S.phone,rs
  rs.push({phone:p,bestScore:S.score,spinsEarned:S.earned,spinsUsed:0,respins:0,prizesWon:[],trackingCode:S.track,timestamp:new Date().toISOString()});saveR(rs);
  modal('m-otp',false);setupSpin();show('spin');
 }
-// ---------- گردونه ۱۲ اسلایسه ----------
+// ---------- گردونه ۱۰ اسلایسه ----------
 const wheelIcons={};
 function drawWheel(selected=-1){
  const cv=$('wc'),x=cv.getContext('2d'),arc=2*Math.PI/NSL,cx=160,rad=159,dpr=3;

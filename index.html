@@ -10,11 +10,11 @@
 <meta property="og:title" content="کرش یلدا ۱۴۰۵ — روال">
 <meta property="og:description" content="۹۰ ثانیه بازی کن، امتیاز جمع کن و گردونه جوایز یلدا رو بچرخون! 🎡">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=0.7.0">
+<link rel="stylesheet" href="style.css?v=0.7.5">
 </head>
 <body>
 <div class="app">
-<header><div class="testnote">نسخه آزمایشی ۰.۶.۲ — بدون جایزه واقعی</div><div class="badge">کمپین یلدا ۱۴۰۵ • روال (<bdi dir="ltr">Reevaal.ir</bdi>)</div><div class="themebar"><button id="theme" type="button">تم: خودکار</button></div><h1>کرش یلدا</h1></header>
+<header><div class="testnote">نسخه آزمایشی — بدون جایزه واقعی</div><div class="badge">کمپین یلدا ۱۴۰۵ • روال (<bdi dir="ltr">Reevaal.ir</bdi>)</div><div class="themebar"><button id="music-toggle" type="button">پخش موسیقی</button><button id="theme" type="button">تم: خودکار</button></div><h1>کرش یلدا</h1></header>
 
 <section id="s-start" class="screen on"><div class="card">
 <img class="brand-logo" alt="روال"><img class="game-title" alt="کرش یلدا"><div class="banner"><img data-tile-name="watermelon" alt=""><img data-tile-name="cherry" alt=""><img data-tile-name="leaf" alt=""><img data-tile-name="hafez" alt=""><img data-tile-name="candle" alt=""><img data-tile-name="tea" alt=""></div>
@@ -23,7 +23,7 @@
 <p class="exchange">هر انار = یک چرخش گردونه</p><div class="exchange-art"><img data-tile-name="token" alt="انار"> = <span>🎡</span></div><p class="sub">سه مهره هم‌شکل را ردیف کن</p><div class="demo-match"><i></i><i></i><i></i></div><details class="box"><summary>راهنمای امتیاز و انارها</summary>
 <table><thead><tr><th>بازه امتیاز</th><th>انار</th><th>سطح</th></tr></thead><tbody id="lvl"></tbody></table></details>
 <button id="b-start" class="btn p lg">شروع بازی ۹۰ ثانیه‌ای</button>
-<p class="start-disclosure">بدون شماره بازی کن؛ برای گردونه و بازی مجدد، ثبت آزمایشی شماره لازمه.</p>
+<p class="start-disclosure">بدون شماره بازی کن؛ برای گردونه و بازی مجدد، ثبت آزمایشی شماره لازمه. حداکثر سه دست؛ زمان در تب غیرفعال ادامه دارد.</p>
 </div></section>
 
 <section id="s-game" class="screen">
@@ -34,18 +34,18 @@
 </section>
 
 <section id="s-spin" class="screen"><div class="card">
-<h2>گردونه جوایز انار</h2><div class="pill"><b id="rs">۱</b> چرخش باقی‌مانده</div><div class="ws"><div class="ptr"><svg width="26" height="18" viewBox="0 0 26 18"><path d="M13 18 L1 2 L25 2 Z" fill="#9E1B32"/></svg></div><div id="wh"><canvas id="wc" width="320" height="320"></canvas></div><div class="wheel-frame"></div><a class="cap" href="https://reevaal.ir" target="_blank" rel="noopener noreferrer" aria-label="ورود به سایت روال"><span dir="rtl">رواله!</span></a><div class="wheel-lamps" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div></div>
+<h2>گردونه جوایز انار</h2><div class="pill"><b id="rs">۱</b> چرخش باقی‌مانده</div><div class="ws"><div class="ptr"><svg width="26" height="18" viewBox="0 0 26 18"><path d="M13 18 L1 2 L25 2 Z" fill="#9E1B32"/></svg></div><div id="wh"><canvas id="wc" width="320" height="320"></canvas></div><div class="wheel-frame"></div><a class="cap" href="https://reevaal.ir/?utm_source=yalda_crush&amp;utm_medium=game&amp;utm_campaign=yalda1405" target="_blank" rel="noopener noreferrer" aria-label="ورود به سایت روال"><span dir="rtl">رواله!</span></a><div class="wheel-lamps" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i></div></div>
 <details class="sub"><summary>احتمال‌های آزمایشی گردونه</summary>تخفیف‌ها ۱۴٪، ورود به قرعه‌کشی ۴٪، چرخش مجدد ۵٪، بدون جایزه ۷۷٪. مساحت خانه‌ها نشان‌دهنده احتمال نیست. حداکثر یک چرخش مجدد.</details><button id="b-spin" class="btn g lg">بچرخون!</button>
 <div id="lr" class="lr"></div>
 </div></section>
 
 <section id="s-sum" class="screen"><div class="card">
-<a class="cat-link" href="https://reevaal.ir" target="_blank" rel="noopener noreferrer" aria-label="ورود به سایت روال"><img class="cat" id="cat-result" alt="پیشی روال"></a><h2 id="sum-title">یلدات مبارک!</h2>
+<a class="cat-link" href="https://reevaal.ir/?utm_source=yalda_crush&amp;utm_medium=game&amp;utm_campaign=yalda1405" target="_blank" rel="noopener noreferrer" aria-label="ورود به سایت روال"><img class="cat" id="cat-result" alt="پیشی روال"></a><h2 id="sum-title">یلدات مبارک!</h2>
 <p id="sum-note" class="sub"></p><div class="meta">امتیاز نهایی: <b id="sum-score"></b>انارهای کسب‌شده: <b id="sum-tokens"></b></div>
 <div id="sum-track" class="meta" hidden>کد رهگیری آزمایشی: <b id="sm-tr" dir="ltr"></b></div>
 <ul id="pl"></ul><button id="b-copy" class="btn p" hidden>کپی کد رهگیری</button>
 <button id="sum-replay" class="btn gh" hidden>بازی مجدد</button><button id="b-share" class="btn s">دعوت از دوستان</button>
-<a href="https://reevaal.ir" target="_blank" rel="noopener" class="btn gh">آشنایی با خدمات روال</a>
+<a href="https://reevaal.ir/?utm_source=yalda_crush&amp;utm_medium=game&amp;utm_campaign=yalda1405" target="_blank" rel="noopener" class="btn gh">آشنایی با خدمات روال</a>
 </div></section>
 
 <footer><span>روال — کمپین یلدا ۱۴۰۵</span><button id="b-adm" class="al" style="display:none">پنل ادمین / خروجی CSV</button></footer>
@@ -57,11 +57,11 @@
 <p id="zero-msg" hidden>این بار اناری نگرفتی؛ دوباره امتحان کن!</p><p class="sub">برای ادامه، ثبت شماره موبایل الزامی است.</p><button id="b-otp" class="btn p lg">ورود به گردونه</button>
 <button id="b-re" class="btn gh">یه دور دیگه، اولین انارت!</button></div></div>
 
-<div id="m-otp" class="mb"><div class="mc"><a class="cat-link" href="https://reevaal.ir" target="_blank" rel="noopener noreferrer" aria-label="ورود به سایت روال"><img class="cat" id="cat-wait" alt="پیشی روال"></a><div class="wait-wheel" aria-hidden="true"></div><p class="exchange" id="wait-count"></p><h2>فقط یک قدم تا گردونه!</h2><p class="sub">انارهایی که به دست آوردی آماده‌ان؛ شانست رو امتحان کن!</p>
+<div id="m-otp" class="mb"><div class="mc"><a class="cat-link" href="https://reevaal.ir/?utm_source=yalda_crush&amp;utm_medium=game&amp;utm_campaign=yalda1405" target="_blank" rel="noopener noreferrer" aria-label="ورود به سایت روال"><img class="cat" id="cat-wait" alt="پیشی روال"></a><div class="wait-wheel" aria-hidden="true"></div><p class="exchange" id="wait-count"></p><h2>فقط یک قدم تا گردونه!</h2><p class="sub">انارهایی که به دست آوردی آماده‌ان؛ شانست رو امتحان کن!</p>
 <p class="sub">فقط شماره ساختگی وارد کن. داده‌ها در همین مرورگر ذخیره می‌شوند؛ پیامکی ارسال نمی‌شود.</p>
-<div id="o1"><div class="fg"><label>شماره موبایل (۱۱ رقمی)</label><input id="ph-in" dir="ltr" class="in" type="tel" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="09123456789"><small id="phone-count"></small></div>
+<div id="o1"><div class="fg"><label>شماره موبایل (۱۱ رقمی)</label><input id="ph-in" dir="ltr" class="in" type="tel" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="09123456789"><small id="phone-count"></small></div>
 <label class="pvline"><input type="checkbox" id="pv"> می‌پذیرم که این ثبت صرفاً آزمایشی و محلی است.</label>
-<p id="pe" class="er"></p><button id="b-send" disabled class="btn p">ثبت آزمایشی و ورود به گردونه</button></div>
+<p id="pe" class="er"></p><button id="b-send" disabled class="btn p">ثبت آزمایشی و ورود به گردونه</button><button id="cancel-register" class="btn gh">بازگشت</button></div>
 </div></div>
 <div id="m-adm" class="mb"><div class="mc" style="text-align:right"><h3>پنل مدیریت و خروجی آفلاین</h3>
 <p class="sub" style="text-align:right;margin:6px 0">تعداد شرکت‌کنندگان: <b id="at-n">۰</b></p>
@@ -70,6 +70,6 @@
 <button id="b-clr" class="btn d">پاک کردن داده‌های تست</button>
 <button id="b-cl" class="btn gh">بستن</button></div></div>
 <div id="msg"></div>
-<aside id="designer"><h3>تنظیمات زنده طراحی</h3><button id="view-wheel" class="btn gh">نمایش گردونه (طراحی)</button><button id="view-start" class="btn gh">نمایش لندینگ</button><div id="controls"></div><button id="reset-design" class="btn gh">بازنشانی</button></aside><button id="toggle-design" type="button" hidden>تنظیمات طراحی</button><script src="config.js?v=0.7.0"></script><script src="script.js?v=0.7.0"></script>
+<aside id="designer"><h3>تنظیمات زنده طراحی</h3><button id="view-wheel" class="btn gh">نمایش گردونه (طراحی)</button><button id="view-start" class="btn gh">نمایش لندینگ</button><div id="controls"></div><button id="reset-design" class="btn gh">بازنشانی</button></aside><button id="toggle-design" type="button" hidden>تنظیمات طراحی</button><script src="config.js?v=0.7.5"></script><script src="script.js?v=0.7.5"></script>
 </body>
 </html>

@@ -1,0 +1,1 @@
+Pomegranate Tiles — selected by Amin. Runtime MP3 64 kbps, 111.203 s, 889878 bytes. Original supplied MP3 retained separately. Commercial usage rights not verified. Crossfade default 1.5 s; listening test pending.

@@ -10,7 +10,7 @@
 <meta property="og:title" content="کرش یلدا ۱۴۰۵ — روال">
 <meta property="og:description" content="۹۰ ثانیه بازی کن، امتیاز جمع کن و گردونه جوایز یلدا رو بچرخون! 🎡">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=0.7.5">
+<link rel="stylesheet" href="style.css?v=0.7.6">
 </head>
 <body>
 <div class="app">
@@ -29,7 +29,7 @@
 <section id="s-game" class="screen">
 <div class="hud"><div><small id="time-label">زمان باقی‌مانده</small><b id="tm" dir="ltr">۰۱:۳۰</b></div><div><small>امتیاز شما</small><b id="sc">۰</b></div><div><small>انارهای شما</small><b id="sp">۰ انار</b></div></div>
 <div id="tokens" class="tokens"></div><div class="prog"><div class="pi"><span id="ph">بازی کن و اولین انارت رو بگیر!</span><span id="pp">۰٪</span></div><div class="pt"><div id="pb"></div></div></div>
-<div class="bw"><div id="board"></div><div id="fl"></div><div id="countdown" hidden aria-live="polite"></div><div id="smsg" style="display:none">بُر خوردن خودکار جدول</div></div>
+<div class="bw"><div id="board"></div><div id="board-status" hidden role="status"></div><div id="fl"></div><div id="countdown" hidden aria-live="polite"></div><div id="smsg" style="display:none">بُر خوردن خودکار جدول</div></div>
 <div class="lgd"><span>۴ تایی = بمب انار؛ با مهره مجاور جابه‌جا کن</span><span>۵ تایی = دیوان ویژه</span></div>
 </section>
 
@@ -59,7 +59,7 @@
 
 <div id="m-otp" class="mb"><div class="mc"><a class="cat-link" href="https://reevaal.ir/?utm_source=yalda_crush&amp;utm_medium=game&amp;utm_campaign=yalda1405" target="_blank" rel="noopener noreferrer" aria-label="ورود به سایت روال"><img class="cat" id="cat-wait" alt="پیشی روال"></a><div class="wait-wheel" aria-hidden="true"></div><p class="exchange" id="wait-count"></p><h2>فقط یک قدم تا گردونه!</h2><p class="sub">انارهایی که به دست آوردی آماده‌ان؛ شانست رو امتحان کن!</p>
 <p class="sub">فقط شماره ساختگی وارد کن. داده‌ها در همین مرورگر ذخیره می‌شوند؛ پیامکی ارسال نمی‌شود.</p>
-<div id="o1"><div class="fg"><label>شماره موبایل (۱۱ رقمی)</label><input id="ph-in" dir="ltr" class="in" type="tel" inputmode="numeric" maxlength="15" autocomplete="off" placeholder="09123456789"><small id="phone-count"></small></div>
+<div id="o1"><div class="fg"><label>شماره موبایل (۱۱ رقمی)</label><input id="ph-in" dir="ltr" class="in" type="tel" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="09123456789"><small id="phone-count"></small></div>
 <label class="pvline"><input type="checkbox" id="pv"> می‌پذیرم که این ثبت صرفاً آزمایشی و محلی است.</label>
 <p id="pe" class="er"></p><button id="b-send" disabled class="btn p">ثبت آزمایشی و ورود به گردونه</button><button id="cancel-register" class="btn gh">بازگشت</button></div>
 </div></div>
@@ -70,6 +70,6 @@
 <button id="b-clr" class="btn d">پاک کردن داده‌های تست</button>
 <button id="b-cl" class="btn gh">بستن</button></div></div>
 <div id="msg"></div>
-<aside id="designer"><h3>تنظیمات زنده طراحی</h3><button id="view-wheel" class="btn gh">نمایش گردونه (طراحی)</button><button id="view-start" class="btn gh">نمایش لندینگ</button><div id="controls"></div><button id="reset-design" class="btn gh">بازنشانی</button></aside><button id="toggle-design" type="button" hidden>تنظیمات طراحی</button><script src="config.js?v=0.7.5"></script><script src="script.js?v=0.7.5"></script>
+<aside id="designer"><h3>تنظیمات زنده طراحی</h3><button id="view-wheel" class="btn gh">نمایش گردونه (طراحی)</button><button id="view-start" class="btn gh">نمایش لندینگ</button><div id="controls"></div><button id="reset-design" class="btn gh">بازنشانی</button></aside><button id="toggle-design" type="button" hidden>تنظیمات طراحی</button><script src="config.js?v=0.7.6"></script><script src="script.js?v=0.7.6"></script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 /* =========================================================
- کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.7.5 (بر پایه‌ی v0.4.2)
+ کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.7.6 (بر پایه‌ی v0.4.2)
  طبق «سند مرجع ویرایش‌های فنی و محصولی v0.4»
  ========================================================= */
 
 const BUILD='v'+CFG.version;
 const loadedTiles={};
-function tileURL(n){return loadedTiles[n]||(typeof TILE_DATA!=='undefined'?TILE_DATA[n]:'assets/tiles/'+n+'.webp?v=0.7.5')}
+function tileURL(n){return loadedTiles[n]||(typeof TILE_DATA!=='undefined'?TILE_DATA[n]:'assets/tiles/'+n+'.webp?v=0.7.6')}
 function blobURL(data){const [header,encoded]=data.split(',');return URL.createObjectURL(new Blob([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))],{type:header.slice(5).split(';')[0]}))}
 async function loadTile(n){
  const candidates=[tileURL(n)];
@@ -95,46 +95,36 @@ function render(){ const drops=[]; // به‌روزرسانی تفاضلی: فق
   // v0.4.1: انیمیشن سقوط هر بار از نو شروع می‌شود (کلاس fall قبلی حذف و دوباره اضافه می‌شود)
   if(x.drop){t.style.setProperty('--dy',x.drop+'');t.classList.remove('fall');drops.push(t);x.drop=0}
  }
- if(drops.length){void $('board').offsetWidth;drops.forEach(t=>t.classList.add('fall'))}
+ for(const t of drops){t._fall?.cancel();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)t._fall=t.animate([{transform:'translateY(calc('+t.style.getPropertyValue('--dy')+' * -1 * (100% + 5px)))'},{transform:'none'}],{duration:CFG.fallMs,easing:'cubic-bezier(.3,.1,.5,1)'})}
 }
 function clearSelClass(){S.cells&&S.cells.forEach(t=>t.classList.remove('sel'))}
 
+// Drag preview is visual only; board mutations remain serialized in swap().
+const perf={frames:[],input:[],long:0,queued:0,rejected:0};
+const juicePool=[];
+let dragFrame=0, queueTimer=0;
+function blocked(){return S.busy||Date.now()<S.lock||Date.now()-(S.lastMove||0)<CFG.minMoveMs}
+function busyFeedback(){const el=$('board-status');el.textContent='در حال تکمیل حرکت…';el.hidden=false;clearTimeout(S.feedbackTimer);S.feedbackTimer=setTimeout(()=>{el.hidden=true},700)}
+function clearDrag(){cancelAnimationFrame(dragFrame);dragFrame=0;const st=S.ts;if(st){for(const t of [st.tile,st.neighbor])if(t){t.classList.remove('drag-live','drag-pressed');t.style.removeProperty('translate')}}S.ts=null}
+function direction(dx,dy){return Math.abs(dx)>Math.abs(dy)?[0,Math.sign(dx)]:[Math.sign(dy),0]}
+function previewDrag(st){dragFrame=0;if(S.ts!==st||blocked())return;const [dr,dc]=st.dir||direction(st.dx,st.dy);const r=st.r+dr,c=st.c+dc;const n=r>=0&&c>=0&&r<N&&c<N?cellEl(r,c):null;if(st.neighbor&&st.neighbor!==n){st.neighbor.classList.remove('drag-live');st.neighbor.style.removeProperty('translate')}st.neighbor=n;const d=Math.min(st.step,Math.max(0,dc?st.dx*dc:st.dy*dr))*(n?1:.15);st.tile.classList.add('drag-live');st.tile.style.translate=`${dc*d}px ${dr*d}px`;if(n){n.classList.add('drag-live');n.style.translate=`${-dc*d}px ${-dr*d}px`}}
+function requestMove(a,b){if(!S.play||Date.now()>=S.endAt)return;if(blocked()){busyFeedback();if(CFG.queueMove&&!S.pending){S.pending={a,b,A:S.b[a.r]?.[a.c],B:S.b[b.r]?.[b.c]};perf.queued++;drainMove()}else perf.rejected++;return}swap(a,b)}
+function drainMove(){clearTimeout(queueTimer);if(!S.pending)return;if(!S.play||Date.now()>=S.endAt){S.pending=null;return}if(S.busy)return;const wait=Math.max(S.lock-Date.now(),CFG.minMoveMs-(Date.now()-(S.lastMove||0)),0);if(wait){queueTimer=setTimeout(drainMove,wait+1);return}const {a,b,A,B}=S.pending;S.pending=null;if(A&&B&&S.b[a.r][a.c]===A&&S.b[b.r][b.c]===B){swap(a,b)}else{perf.rejected++;toast('جدول تغییر کرد؛ دوباره حرکت کن',900)}}
 function bindCell(t,r,c){
- t.addEventListener('pointerdown',e=>{
-  if(S.play)resetHintIdle();
-  if(!S.play||S.busy||Date.now()<S.lock||S.ts)return;
-  S.ts={x:e.clientX,y:e.clientY,r,c,done:false,pid:e.pointerId};
-  try{t.setPointerCapture(e.pointerId)}catch(err){}
- });
- t.addEventListener('pointermove',e=>{
-  if(!S.ts||S.ts.done||e.pointerId!==S.ts.pid)return;
-  if(!S.play||S.busy||Date.now()<S.lock){S.ts=null;return}
-  const dx=e.clientX-S.ts.x,dy=e.clientY-S.ts.y;
-  if(Math.abs(dx)<SWIPE&&Math.abs(dy)<SWIPE)return;
-  S.ts.done=true;
-  let tr=S.ts.r,tc=S.ts.c;
-  if(Math.abs(dx)>Math.abs(dy))tc+=dx>0?1:-1;else tr+=dy>0?1:-1;
-  if(tr<0||tc<0||tr>=N||tc>=N){S.ts=null;return}
-  clearSelClass();S.sel=null;
-  const from={r:S.ts.r,c:S.ts.c};S.ts=null;
-  swap(from,{r:tr,c:tc});
- });
- t.addEventListener('pointerup',e=>{
-  if(!S.ts||e.pointerId!==S.ts.pid)return;
-  const st=S.ts;S.ts=null;
-  if(st.done||!S.play||S.busy||Date.now()<S.lock)return;
-  tap(st.r,st.c);
- });
- t.addEventListener('pointercancel',e=>{if(S.ts&&e.pointerId===S.ts.pid)S.ts=null});
+ t.addEventListener('pointerdown',e=>{if(!S.play||S.ts||e.button!==0)return;resetHintIdle();const busy=blocked();if(busy)busyFeedback();S.ts={x:e.clientX,y:e.clientY,r,c,pid:e.pointerId,tile:t,step:t.offsetWidth+CFG.dragGap,A:S.b[r]?.[c],dx:0,dy:0,dir:null,busy};if(!busy)t.classList.add('drag-pressed');try{t.setPointerCapture(e.pointerId)}catch(err){} });
+ t.addEventListener('pointermove',e=>{const st=S.ts;if(!st||e.pointerId!==st.pid)return;st.dx=e.clientX-st.x;st.dy=e.clientY-st.y;const d=Math.max(Math.abs(st.dx),Math.abs(st.dy));if(d>=SWIPE&&!st.dir)st.dir=direction(st.dx,st.dy);if(d>=CFG.dragStart&&!st.busy&&!dragFrame)dragFrame=requestAnimationFrame(()=>previewDrag(st));});
+ t.addEventListener('pointerup',e=>{const st=S.ts;if(!st||e.pointerId!==st.pid)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;const d=Math.max(Math.abs(dx),Math.abs(dy));const dir=st.dir||(d>=SWIPE?direction(dx,dy):null);clearDrag();if(!S.play)return;if(dir){const [dr,dc]=dir,tr=r+dr,tc=c+dc;if(tr>=0&&tc>=0&&tr<N&&tc<N&&S.b[r][c]===st.A){clearSelClass();S.sel=null;requestMove({r,c},{r:tr,c:tc})}}else if(d<CFG.dragStart&&!blocked())tap(r,c);else if(blocked())busyFeedback();});
+ for(const event of ['pointercancel','lostpointercapture'])t.addEventListener(event,e=>{if(S.ts?.pid===e.pointerId)clearDrag()});
 }
+window.addEventListener('blur',clearDrag);
 
 function tap(r,c){
- if(!S.play||S.busy)return; // v0.4.1: اگر زمان وسط لمس تمام شد، حرکت جدید ثبت نشود
+ if(!S.play||blocked())return; // v0.4.1: اگر زمان وسط لمس تمام شد، حرکت جدید ثبت نشود
  if(!S.sel){S.sel={r,c};cellEl(r,c).classList.add('sel');return}
  const p=S.sel;
  if(p.r===r&&p.c===c){S.sel=null;cellEl(r,c).classList.remove('sel');return}
  if(Math.abs(p.r-r)+Math.abs(p.c-c)===1){
-  S.sel=null;cellEl(p.r,p.c).classList.remove('sel');swap(p,{r,c});
+  S.sel=null;cellEl(p.r,p.c).classList.remove('sel');requestMove(p,{r,c});
  }else{
   cellEl(p.r,p.c).classList.remove('sel');S.sel={r,c};cellEl(r,c).classList.add('sel');
  }
@@ -236,8 +226,8 @@ function floatScore(r,c,p){
 }
 async function clearCells(set,pts,at){
  S.score+=pts;if(at)floatScore(at.r,at.c,pts);hud();
- set.forEach(k=>{const [r,c]=k.split(',').map(Number);const e=cellEl(r,c);if(e)e.classList.add('m')});if(at&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<Math.min(8,CFG.juice,Math.max(0,8-$('fl').querySelectorAll('.juice').length));i++){const p=document.createElement('i');p.className='juice';p.style.left=((at.c+.5)/N*100)+'%';p.style.top=((at.r+.5)/N*100)+'%';const a=Math.random()*Math.PI*2,r=25+Math.random()*65;p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',Math.sin(a)*r+'px');p.style.background=['#FF6600','#D4AF37','#9E1B32','#588157','#6366F1'][i%5];$('fl').append(p);setTimeout(()=>p.remove(),650)}}
- await sleep(240);
+ set.forEach(k=>{const [r,c]=k.split(',').map(Number);const e=cellEl(r,c);if(e)e.classList.add('m')});if(at&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<Math.min(8,CFG.juice,Math.max(0,8-$('fl').querySelectorAll('.juice').length));i++){const p=juicePool.pop()||document.createElement('i');p.className='juice';p.style.left=((at.c+.5)/N*100)+'%';p.style.top=((at.r+.5)/N*100)+'%';const a=Math.random()*Math.PI*2,r=25+Math.random()*65;p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',Math.sin(a)*r+'px');p.style.background=['#FF6600','#D4AF37','#9E1B32','#588157','#6366F1'][i%5];$('fl').append(p);setTimeout(()=>{p.remove();if(juicePool.length<8)juicePool.push(p)},650)}}
+ await sleep(CFG.clearMs);
  set.forEach(k=>{const [r,c]=k.split(',').map(Number);S.b[r][c]=null});
 }
 async function processMatches(groups,wave,swapped){
@@ -267,7 +257,7 @@ async function processMatches(groups,wave,swapped){
  pts+=[...clear].filter(k=>{const [r,c]=k.split(",").map(Number);return S.b[r][c].sp==='bomb'}).length*CFG.scoring.bomb*mult;
  await clearCells(clear,pts,list[0].cells[0]);
  spawn.forEach(s=>{S.b[s.r][s.c]={type:s.type,sp:s.sp,dir:s.dir}});
- gravity();render();await sleep(230);
+ gravity();render();await sleep(CFG.fallMs);
 }
 async function cascades(w){
  let m=matchesAt();
@@ -287,7 +277,7 @@ async function rainbowSwap(a,b){
   }
  }
  await clearCells(clear,CFG.scoring.rainbow,b);
- gravity();render();await sleep(230);
+ gravity();render();await sleep(CFG.fallMs);
 }
 async function swap(a,b){
  if(!S.play||S.busy||Date.now()>=S.endAt||Date.now()-(S.lastMove||0)<CFG.minMoveMs)return;
@@ -308,18 +298,18 @@ async function swap(a,b){
    expand(clear);await clearCells(clear,CFG.scoring.bomb*2,b);
    if(bwEl){bwEl.classList.add('boom3');setTimeout(()=>bwEl.classList.remove('boom3'),650)}
   }
-  gravity();render();await sleep(230);await cascades(2);await end_turn();return;
+  gravity();render();await sleep(CFG.fallMs);await cascades(2);await end_turn();return;
  }
- if(A.sp==='bomb'||B.sp==='bomb'){const pos=A.sp==='bomb'?b:a;const clear=expand(new Set([pos.r+','+pos.c]));await clearCells(clear,CFG.scoring.bomb,pos);gravity();render();await sleep(230);await cascades(2);await end_turn();return}
+ if(A.sp==='bomb'||B.sp==='bomb'){const pos=A.sp==='bomb'?b:a;const clear=expand(new Set([pos.r+','+pos.c]));await clearCells(clear,CFG.scoring.bomb,pos);gravity();render();await sleep(CFG.fallMs);await cascades(2);await end_turn();return}
  const m=matchesAt();
  if(!m.length){
   [a,b].forEach(p=>{const e=cellEl(p.r,p.c);if(e)e.classList.add('bad')});
-  await sleep(280);swapC(a,b);render();
+  await sleep(CFG.backMs);swapC(a,b);render();
   if(S.left<=0&&S.play)endGame();
   return;
  }
  await processMatches(m,1,[a,b]);await cascades(2);await end_turn();
- }catch(e){console.error(e);initBoard();render();toast("خطای حرکت؛ جدول بازسازی شد",2000)}finally{if(S.play){stabilize();render()}S.busy=false;persist();resetHintIdle();if(S.play&&Date.now()>=S.endAt)endGame()}
+ }catch(e){console.error(e);initBoard();render();toast("خطای حرکت؛ جدول بازسازی شد",2000)}finally{if(S.play){stabilize();render()}S.busy=false;persist();resetHintIdle();drainMove();if(S.play&&Date.now()>=S.endAt)endGame()}
 }
 async function end_turn(){
  stabilize();S.sel=null;clearSelClass();render();persist();
@@ -328,7 +318,7 @@ async function end_turn(){
 // ---------- چرخه عمر بازی ----------
 async function startGame(){
  if(S.play||S.counting||S.spinning||S.attempts>=CFG.maxAttempts)return;S.attempts=(S.attempts||0)+1;S.counting=true;S.endAt=0;
- clearInterval(S.iv);S.lastSp=0;S.lastMove=0;S.score=0;S.left=CFG.dur;S.play=false;S.busy=false;S.sel=null;S.ts=null;
+ clearInterval(S.iv);S.lastSp=0;S.lastMove=0;S.score=0;S.left=CFG.dur;S.play=false;S.busy=false;S.sel=null;clearDrag();S.pending=null;clearTimeout(queueTimer);
  S.lock=Date.now()+200; // محافظت ۲۰۰ms: لمس مضاعف روی دکمه شروع سوایپ حساب نمی‌شود
  const bwEl0=document.querySelector('.bw');if(bwEl0)bwEl0.classList.remove('boom3');
   // تایمر مبتنی بر ساعت واقعی
@@ -337,7 +327,7 @@ async function startGame(){
  S.iv=setInterval(()=>{S.left=Math.max(0,Math.ceil((S.endAt-Date.now())/1000));hud();hintTick();if(S.left<=0){clearInterval(S.iv);if(!S.busy)endGame()}},1000);
 }
 function endGame(){
- if(!S.play)return;clearHint();S.play=false;S.earned=spinsFor(S.score);hud();
+ if(!S.play)return;clearDrag();S.pending=null;clearTimeout(queueTimer);clearHint();S.play=false;S.earned=spinsFor(S.score);hud();
  S.best=Math.max(S.best||0,S.score);S.score=S.best;S.earned=spinsFor(S.best);hud();$('fs').textContent=fa(S.score);$('es').textContent=fa(S.earned);$('earned-msg').hidden=!S.earned;$('zero-msg').hidden=!!S.earned;$('m-up').querySelector('.em').hidden=!S.earned;$('b-otp').hidden=!S.earned||getR().some(r=>r.phone===S.phone&&r.spinsUsed>=S.earned+(r.respins||0)&&!r.prizesWon.length);$('b-re').hidden=S.attempts>=CFG.maxAttempts;$('b-re').textContent=CFG.replayLabels[S.earned]+' — '+fa(Math.max(0,CFG.maxAttempts-S.attempts))+' فرصت';modal('m-up',true);
 }
 
@@ -484,7 +474,7 @@ function updatePhone(){
  $('b-send').disabled=!/^09\d{9}$/.test(p)||!$('pv').checked;
  $('pe').textContent=p.length>=2&&!p.startsWith('09')?'شماره باید با ۰۹ شروع شود.':'';
 }
-phoneInput.addEventListener('input',()=>{phoneInput.value=norm(phoneInput.value).replace(/[^+\d]/g,'').slice(0,15);if(/^(?:\+98|0098|98)\d{10}$/.test(phoneInput.value))phoneInput.value=normPhone(phoneInput.value);updatePhone()});
+phoneInput.addEventListener('input',()=>{phoneInput.value=norm(phoneInput.value).replace(/[^\d]/g,'').slice(0,11);updatePhone()});
 phoneInput.addEventListener('paste',e=>{e.preventDefault();const p=normPhone(e.clipboardData.getData('text'));if(/^09\d{9}$/.test(p)){phoneInput.value=p;updatePhone()}else{$('pe').textContent='شماره کامل و معتبر وارد کنید.'}});
 $('pv').addEventListener('change',updatePhone);updatePhone();$('b-send').onclick=sendOtp;
 
@@ -522,7 +512,7 @@ if($('designer')&&(typeof TILE_DATA!=='undefined'||new URLSearchParams(location.
 }
 
 const themeModes=['auto','light','dark'];let themeMode='auto';try{themeMode=localStorage.getItem('reevaal-theme')||'auto'}catch(e){};const mq=matchMedia('(prefers-color-scheme: dark)');function applyTheme(){const t=themeMode==='auto'?(mq.matches?'dark':'light'):themeMode;document.documentElement.dataset.theme=t;document.querySelector('.brand-logo').src=assetURL('assets/ui/logo-'+t+'.webp');document.querySelector('.game-title').src=assetURL('assets/ui/title-'+t+'.webp');$('theme').textContent='تم: '+({auto:'خودکار',light:'روشن',dark:'تاریک'}[themeMode]);}function assetURL(p){return typeof UI_DATA!=='undefined'?UI_DATA[p]||p:p} $('theme').onclick=()=>{themeMode=themeModes[(themeModes.indexOf(themeMode)+1)%3];try{localStorage.setItem('reevaal-theme',themeMode)}catch(e){}applyTheme()};mq.addEventListener('change',applyTheme);applyTheme();
-if(!$('toggle-design').hidden){for(const [label,key,min,max,val,unit] of [['اندازه عنوان','--title-width',50,100,95,'%'],['اندازه لوگو','--logo-size',40,130,72,'px'],['عمق مهره','--tile-depth',0,8,4,'px'],['اندازه گردونه','--wheel-size',220,420,380,'px'],['شدت نور','--glow',0,30,12,'px'],['اندازه پیشی','--cat-size',70,220,140,'px'],['شفافیت پیشی','--cat-opacity',0,100,100,'%'],['حداقل فاصله حرکت','speed',0,800,320,'']]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.type='range';i.min=min;i.max=max;i.value=val;i.oninput=()=>{if(key==='speed')CFG.minMoveMs=+i.value;else document.documentElement.style.setProperty(key,i.value+unit)};l.append(i);$('controls').append(l)} $('view-wheel').onclick=()=>{if(S.play||S.counting||S.spinning)return;drawWheel();show('spin');$('b-spin').disabled=true};$('view-start').onclick=()=>{if(!S.play&&!S.counting&&!S.spinning)show('start')};}
+if(!$('toggle-design').hidden){for(const [label,key,min,max,val,unit] of [['اندازه عنوان','--title-width',50,100,95,'%'],['اندازه لوگو','--logo-size',40,130,72,'px'],['عمق مهره','--tile-depth',0,8,4,'px'],['اندازه گردونه','--wheel-size',220,420,380,'px'],['شدت نور','--glow',0,30,12,'px'],['اندازه پیشی','--cat-size',70,220,140,'px'],['شفافیت پیشی','--cat-opacity',0,100,100,'%']]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.type='range';i.min=min;i.max=max;i.value=val;i.oninput=()=>{if(key==='speed')CFG.minMoveMs=+i.value;else document.documentElement.style.setProperty(key,i.value+unit)};l.append(i);$('controls').append(l)} $('view-wheel').onclick=()=>{if(S.play||S.counting||S.spinning)return;drawWheel();show('spin');$('b-spin').disabled=true};$('view-start').onclick=()=>{if(!S.play&&!S.counting&&!S.spinning)show('start')};}
 
 // Additional review controls, stored independently by theme.
 for(const [type,name] of Object.entries({discount:'discount',draw:'cash',respin:'respin',empty:'yalda'})){const im=new Image();wheelIcons[type]=im;im.src=assetURL('assets/wheel/reward_'+name+'.webp');im.onload=()=>{if(!S.spinning)drawWheel()}}
@@ -559,3 +549,12 @@ window.addEventListener('pagehide',persist);
 // Global player, independent of screen rendering.
 (()=>{const src=typeof MUSIC_DATA!=='undefined'?MUSIC_DATA:'assets/audio/pomegranate_tiles.mp3';let a=new Audio(src),b=new Audio(src),running=false,fade=null,volume=.25,cross=1.5,fadeIn=.5,fadeOut=.3;const btn=$('music-toggle');try{volume=Number(localStorage.getItem('reevaal-music-volume')??.25)}catch(e){}volume=Math.max(0,Math.min(1,volume));a.preload=b.preload='metadata';a.volume=volume;b.volume=0;let pos=0;try{pos=Number(sessionStorage.getItem('reevaal-music-position')||0)}catch(e){}a.addEventListener('loadedmetadata',()=>{if(pos>0&&pos<a.duration)a.currentTime=pos},{once:true});function sync(){btn.textContent=running?'توقف موسیقی':'پخش موسیقی'}function ramp(el,from,to,sec,done){const t=performance.now();function step(now){const f=Math.min(1,(now-t)/Math.max(1,sec*1000));el.volume=Math.max(0,Math.min(1,from+(to-from)*f));if(f<1&&running)requestAnimationFrame(step);else if(done)done()}requestAnimationFrame(step)}async function play(){if(running)return;running=true;sync();a.volume=0;try{await a.play();ramp(a,0,volume,fadeIn)}catch(e){running=false;sync()}}function pause(){running=false;sync();if(fade){b.pause();fade=null}const el=a,initial=el.volume,t=performance.now();function step(now){if(running)return;const f=Math.min(1,(now-t)/Math.max(1,fadeOut*1000));el.volume=initial*(1-f);if(f<1)requestAnimationFrame(step);else el.pause()}requestAnimationFrame(step)}btn.onclick=()=>running?pause():play();document.addEventListener('pointerdown',e=>{if(e.target!==btn)play()},{once:true});function tick(){if(!running||fade||a.paused||!Number.isFinite(a.duration)||a.duration-a.currentTime>cross||cross<=0)return;const old=a,next=b;fade={old,next};next.currentTime=0;next.volume=0;next.play().then(()=>{if(!running||!fade){next.pause();return}ramp(old,old.volume,0,cross,()=>{if(!fade)return;old.pause();old.currentTime=0;a=next;b=old;fade=null});ramp(next,0,volume,cross)}).catch(()=>{fade=null})}for(const el of [a,b]){el.addEventListener('timeupdate',()=>{if(el===a){tick();try{sessionStorage.setItem('reevaal-music-position',a.currentTime)}catch(e){}}});el.addEventListener('ended',()=>{if(el===a&&running&&!fade){el.currentTime=0;el.play().catch(()=>{running=false;sync()})}})}if(!$('toggle-design').hidden){for(const [name,min,max,step,value,fn] of [['بلندی موسیقی',0,100,1,volume*100,v=>{volume=v/100;a.volume=volume;try{localStorage.setItem('reevaal-music-volume',volume)}catch(e){}}],['Crossfade (ثانیه)',0,4,.1,cross,v=>cross=v],['Fade-in (ثانیه)',0,2,.1,fadeIn,v=>fadeIn=v],['Fade-out (ثانیه)',0,2,.1,fadeOut,v=>fadeOut=v]]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=name;i.type='range';i.min=min;i.max=max;i.step=step;i.value=value;i.oninput=()=>fn(+i.value);l.append(i);$('controls').append(l)}}})();
 if(!$('toggle-design').hidden){const controls=$('controls');const fields=()=>[...controls.querySelectorAll('input:not([type=file]),select')];const exportBtn=document.createElement('button');exportBtn.className='btn gh';exportBtn.textContent='خروجی تنظیمات';exportBtn.onclick=()=>{const blob=new Blob([JSON.stringify({version:CFG.version,values:fields().map(e=>({value:e.value,checked:e.checked}))},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='reevaal-settings.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};const imp=document.createElement('input');imp.type='file';imp.accept='.json';imp.onchange=async()=>{try{const d=JSON.parse(await imp.files[0].text());const f=fields();if(d.version!==CFG.version||d.values.length!==f.length)throw Error('version');d.values.forEach((v,i)=>{const e=f[i];e.value=v.value;e.checked=!!v.checked;e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))});toast('تنظیمات اعمال شد',1500)}catch(e){toast('فایل تنظیمات ناسازگار است',2000)}};controls.append(exportBtn,imp);}
+
+// Review-only timing controls and lightweight frame sampling.
+if(!$('toggle-design').hidden){
+ const panel=$('controls'), title=document.createElement('h3');title.textContent='Performance Studio';panel.append(title);
+ const inputs={};function syncTiming(){for(const k of ['clearMs','fallMs','backMs'])document.documentElement.style.setProperty('--'+k,CFG[k]+'ms');for(const [k,i] of Object.entries(inputs)){if(i.type==='checkbox')i.checked=CFG[k];else i.value=CFG[k]}}
+ for(const [k,label,min,max] of [['clearMs','پاک شدن',80,500],['fallMs','سقوط',80,500],['backMs','برگشت',80,500],['minMoveMs','حداقل حرکت',100,800],['dragStart','شروع بازخورد درگ',1,12],['queueMove','صف حرکت']]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.type=k==='queueMove'?'checkbox':'range';if(min){i.min=min;i.max=max}i.oninput=()=>{CFG[k]=i.type==='checkbox'?i.checked:+i.value;syncTiming()};inputs[k]=i;l.append(i);panel.append(l)}
+ for(const [name,vals] of [['استاندارد',[240,230,280,320]],['سریع',[150,150,180,200]]]){const b=document.createElement('button');b.textContent=name;b.onclick=()=>{[CFG.clearMs,CFG.fallMs,CFG.backMs,CFG.minMoveMs]=vals;syncTiming()};panel.append(b)}
+ const out=document.createElement('pre');panel.append(out);let last=0;function sample(t){if(!$('designer').classList.contains('open')||!S.play){last=0}else{if(last){perf.frames.push(t-last);if(perf.frames.length>120)perf.frames.shift()}last=t}requestAnimationFrame(sample)}requestAnimationFrame(sample);try{new PerformanceObserver(l=>{if(S.play)perf.long+=l.getEntries().length}).observe({type:'longtask',buffered:false})}catch(e){}setInterval(()=>{if(!$('designer').classList.contains('open'))return;const f=perf.frames;out.textContent=`FPS estimate: ${f.length?Math.round(1000*f.length/f.reduce((a,b)=>a+b,0)):'—'}\nLong tasks: ${perf.long}\nQueued: ${perf.queued} / rejected: ${perf.rejected}`},1000);syncTiming();
+}

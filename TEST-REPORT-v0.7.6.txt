@@ -1,3 +1,0 @@
-PASS: JS syntax, 2000 initial boards, 2000 stabilization checks, 9 score/weight checks.
-BLOCKED: Chromium file navigation ERR_BLOCKED_BY_ADMINISTRATOR. Drag, queue, phone UI, Android and balance require manual QA.
-Standard timing default; fast profile optional. Existing test storage key retained.

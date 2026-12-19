@@ -1,4 +1,0 @@
-Executed: node --check script.js and config.js; engine test 2000 initial boards and 2000 stabilization cases (including special preservation). Browser smoke attempted: blocked by administrator on file URL; not passed.
-Pending: real touch/swipe, full 90s gameplay, cascade and special combinations, phone paste and consent, each prize summary, wheel alignment, slow network, score distribution and prize probability calibration, central API and abuse prevention. No production certification.
-
-r3 executed: node syntax check; 2000 initial and 2000 stabilization checks; Chromium offline set_content normal WebP and deliberately broken WebP fallback, start and 49 visible board images passed. Actual Android content:// and complete gameplay remain pending. Image load event and naturalWidth gate replace mandatory decode() (which may reject on some viewers).

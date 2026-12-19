@@ -1,0 +1,3 @@
+Static tests: JS syntax, 4000 engine checks, 9 score boundaries, weight total. Browser/mobile/backend not verified. Wheel art and paw pending.
+
+Static rerun: 4000 engine checks, 9 boundaries and weights PASS. Browser RTL test blocked: ERR_BLOCKED_BY_ADMINISTRATOR; screenshot unavailable. Paw and wheel CSS implementation not visually verified. Human balance and backend remain open.

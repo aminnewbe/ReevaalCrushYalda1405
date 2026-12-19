@@ -1,10 +1,10 @@
 const CFG={
  scoring:{match:[10,20,30,40],bomb:25,rainbow:50,maxCombo:4},
  hint:{enabled:true,delayMs:10000,max:2,glow:14,motion:85},
- minMoveMs:320,grid:7,dur:90,key:'reevaal_yalda_v062_test',
+ replayLabels:["یه دور دیگه، اولین انارت!","بریم برای انار دوم!","فقط یه انار دیگه!","رکوردتو بشکن!"], countdownMs:1000, urgency:10, juice:28, minMoveMs:320,grid:7,dur:90,key:'reevaal_yalda_v070_test',
  // نگاشت موقت نمادها (فنجان→قوری، سیب→آلبالو) تا تحویل SVG اختصاصی
  items:['watermelon', 'cherry', 'leaf', 'hafez', 'candle', 'tea'],
- miles:[{min:0,spins:1,name:'پایه'},{min:200,spins:2,name:'عالی'},{min:600,spins:3,name:'فوق‌العاده'}],
+ miles:[{min:0,spins:0,name:"شروع"},{min:10,spins:1,name:'پایه'},{min:200,spins:2,name:'عالی'},{min:600,spins:3,name:'فوق‌العاده'}],
  // وزن‌های متعادل‌شده v0.4 (جمع = ۱۰۰) — در نسخه عملیاتی به سرور منتقل می‌شود
  // v0.4.1: برچسب کوتاه گردونه واحد پول دارد (قبلاً «۵۰۰ تومن» بود که ۵۰۰ تومان خوانده می‌شد)
  segs:[

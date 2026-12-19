@@ -1,11 +1,11 @@
 /* =========================================================
- کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.6.2 (بر پایه‌ی v0.4.2)
+ کرش یلدا ۱۴۰۵ — روال (Reevaal.ir) | نسخه v0.7.0 (بر پایه‌ی v0.4.2)
  طبق «سند مرجع ویرایش‌های فنی و محصولی v0.4»
  ========================================================= */
 
-const BUILD='v0.6.2';
+const BUILD='v0.7.0';
 const loadedTiles={};
-function tileURL(n){return loadedTiles[n]||(typeof TILE_DATA!=='undefined'?TILE_DATA[n]:'assets/tiles/'+n+'.webp?v=0.6.2')}
+function tileURL(n){return loadedTiles[n]||(typeof TILE_DATA!=='undefined'?TILE_DATA[n]:'assets/tiles/'+n+'.webp?v=0.7.0')}
 function blobURL(data){const [header,encoded]=data.split(',');return URL.createObjectURL(new Blob([Uint8Array.from(atob(encoded),c=>c.charCodeAt(0))],{type:header.slice(5).split(';')[0]}))}
 async function loadTile(n){
  const candidates=[tileURL(n)];
@@ -24,7 +24,7 @@ const RNG = SEED!==null ? mulberry32(parseInt(SEED)||1) : Math.random;
 const SLICES=CFG.sliceOrder, NSL=SLICES.length;
 const segById=id=>CFG.segs.find(s=>s.id===id);
 
-const S={b:[],score:0,left:CFG.dur,iv:null,play:false,busy:false,sel:null,ts:null,earned:1,rem:0,phone:'',track:'',won:[],rot:0,spinning:false,lastSp:1,lock:0,cells:null};
+const S={b:[],score:0,left:CFG.dur,iv:null,play:false,busy:false,sel:null,ts:null,earned:0,rem:0,phone:'',track:'',won:[],rot:0,spinning:false,lastSp:0,lock:0,cells:null};
 const $=id=>document.getElementById(id);
 const N=CFG.grid, SWIPE=18, sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -61,17 +61,17 @@ function reconcileRoute(){
 window.addEventListener('popstate',reconcileRoute);
 window.addEventListener('hashchange',reconcileRoute);
 setRoute('',true);
-function spinsFor(sc){let s=1;CFG.miles.forEach(m=>{if(sc>=m.min)s=m.spins});return s}
+function spinsFor(sc){let s=0;CFG.miles.forEach(m=>{if(sc>=m.min)s=m.spins});return s}
 
 function hud(){
  const m=String(Math.floor(S.left/60)).padStart(2,'0'),s=String(S.left%60).padStart(2,'0');
- $('tm').textContent=fa(m)+':'+fa(s);$('tm').classList.toggle('u',S.left<=10&&S.play);$('time-label').textContent=S.left<=10&&S.play?'۱۰ ثانیه پایانی!':'زمان باقی‌مانده';
+ $('tm').textContent=fa(m)+':'+fa(s);$('tm').classList.toggle('u',S.left<=CFG.urgency&&S.play);$('tm').classList.toggle('urgent5',S.left<=5&&S.play);$('time-label').textContent='زمان باقی‌مانده';
  $('sc').textContent=fa(S.score);S.earned=S.play&&S.score===0?0:spinsFor(S.score);$('sp').textContent=fa(S.earned)+' انار';$('tokens').innerHTML=Array.from({length:3},(_,i)=>'<img class="'+(i<S.earned?'earned':'locked')+'" src="'+tileURL('token')+'" alt="">').join('');
  if(S.play&&S.earned>S.lastSp){const top=CFG.miles[CFG.miles.length-1].spins;toast(S.lastSp===0&&S.earned===1?'اولین انار رو گرفتی! بازی رو کامل کن تا ثبت بشه 🍎':S.earned>=top?'فوق‌العاده! '+fa(top)+' انار گرفتی 🎉':'عالی! +۱ انار گرفتی 🎯',1500)}
  S.lastSp=S.earned;
  let pct,hint;const M=CFG.miles,idx=M.reduce((a,m,i)=>S.score>=m.min?i:a,0);
  if(S.play&&S.score===0){pct=0;hint='بازی کن و اولین انارت رو بگیر!'}
- else if(idx<M.length-1){const lo=M[idx].min,hi=M[idx+1].min;pct=Math.round((S.score-lo)/(hi-lo)*100);hint='تا انار '+['اول','دوم','سوم'][idx+1]+': '+fa(hi-S.score)+' امتیاز مانده'}
+ else if(idx<M.length-1){const lo=M[idx].min,hi=M[idx+1].min;pct=Math.round((S.score-lo)/(hi-lo)*100);hint='تا انار '+['اول','دوم','سوم'][idx]+': '+fa(hi-S.score)+' امتیاز مانده'}
  else{pct=100;hint='فوق‌العاده! '+fa(M[idx].spins)+' انار گرفتی 🎉'}
  $('ph').textContent=hint;$('pp').textContent=fa(pct)+'٪';$('pb').style.width=pct+'%';
 }
@@ -236,7 +236,7 @@ function floatScore(r,c,p){
 }
 async function clearCells(set,pts,at){
  S.score+=pts;if(at)floatScore(at.r,at.c,pts);hud();
- set.forEach(k=>{const [r,c]=k.split(',').map(Number);const e=cellEl(r,c);if(e)e.classList.add('m')});
+ set.forEach(k=>{const [r,c]=k.split(',').map(Number);const e=cellEl(r,c);if(e)e.classList.add('m')});if(at&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(let i=0;i<Math.min(60,CFG.juice+set.size);i++){const p=document.createElement('i');p.className='juice';p.style.left=((at.c+.5)/N*100)+'%';p.style.top=((at.r+.5)/N*100)+'%';const a=Math.random()*Math.PI*2,r=25+Math.random()*65;p.style.setProperty('--dx',Math.cos(a)*r+'px');p.style.setProperty('--dy',Math.sin(a)*r+'px');p.style.background=['#FF6600','#D4AF37','#9E1B32','#588157','#6366F1'][i%5];$('fl').append(p);setTimeout(()=>p.remove(),650)}}
  await sleep(240);
  set.forEach(k=>{const [r,c]=k.split(',').map(Number);S.b[r][c]=null});
 }
@@ -326,18 +326,19 @@ async function end_turn(){
  if(S.left<=0&&S.play)endGame();
 }
 // ---------- چرخه عمر بازی ----------
-function startGame(){
- clearInterval(S.iv);S.lastSp=0;S.lastMove=0;S.score=0;S.left=CFG.dur;S.play=true;S.busy=false;S.sel=null;S.ts=null;
+async function startGame(){
+ if(S.play||S.counting||S.spinning)return;S.counting=true;
+ clearInterval(S.iv);S.lastSp=0;S.lastMove=0;S.score=0;S.left=CFG.dur;S.play=false;S.busy=false;S.sel=null;S.ts=null;
  S.lock=Date.now()+200; // محافظت ۲۰۰ms: لمس مضاعف روی دکمه شروع سوایپ حساب نمی‌شود
  const bwEl0=document.querySelector('.bw');if(bwEl0)bwEl0.classList.remove('boom3');
   // تایمر مبتنی بر ساعت واقعی
- initBoard();ensureBoard();clearSelClass();render();hud();modal('m-up',false);show('game');S.endAt=Date.now()+CFG.dur*1000;
+ initBoard();ensureBoard();clearSelClass();render();hud();modal('m-up',false);show('game');const cd=$('countdown');cd.hidden=false;for(const t of ['۳','۲','۱','شروع!']){cd.textContent=t;await sleep(t==='شروع!'?300:CFG.countdownMs)}cd.hidden=true;S.counting=false;S.play=true;S.endAt=Date.now()+CFG.dur*1000;hud();
  S.hintCount=0;resetHintIdle();
  S.iv=setInterval(()=>{S.left=Math.max(0,Math.ceil((S.endAt-Date.now())/1000));hud();hintTick();if(S.left<=0){clearInterval(S.iv);if(!S.busy)endGame()}},1000);
 }
 function endGame(){
  if(!S.play)return;clearHint();S.play=false;S.earned=spinsFor(S.score);hud();
- S.best=Math.max(S.best||0,S.score);S.score=S.best;S.earned=spinsFor(S.best);hud();$('fs').textContent=fa(S.score);$('es').textContent=fa(S.earned);modal('m-up',true);
+ S.best=Math.max(S.best||0,S.score);S.score=S.best;S.earned=spinsFor(S.best);hud();$('fs').textContent=fa(S.score);$('es').textContent=fa(S.earned);$('earned-msg').hidden=!S.earned;$('zero-msg').hidden=!!S.earned;$('m-up').querySelector('.em').hidden=!S.earned;$('b-otp').hidden=!S.earned||getR().some(r=>r.phone===S.phone&&r.spinsEarned>=S.earned);$('b-re').textContent=CFG.replayLabels[S.earned];modal('m-up',true);
 }
 
 // ---------- ذخیره‌سازی و OTP ----------
@@ -376,7 +377,7 @@ function sendOtp(){
  const rs=getR();if(rs.some(r=>r.phone===p)){$('pe').textContent='این شماره در این مرورگر قبلاً ثبت شده؛ شماره آزمایشی دیگری وارد کنید.';return}
  S.phone=p;modal('m-otp',false);if(S.nextAction==='replay'){startGame();return}enterWheel();
 }
-function enterWheel(){const p=S.phone,rs=getR();if(rs.some(r=>r.phone===p)){toast('این نشست قبلاً استفاده شده است.',2000);return} S.track='';S.rem=S.earned;S.won=[];S.respins=0;
+function enterWheel(){if(!S.earned||S.play||S.counting)return;const p=S.phone,rs=getR();const old=rs.find(r=>r.phone===p);if(old){S.rem=Math.max(0,S.earned-old.spinsEarned);if(!S.rem){summary();return}old.spinsEarned=S.earned;old.bestScore=S.score;saveR(rs);modal('m-otp',false);setupSpin();show('spin');return} S.track='';S.rem=S.earned;S.won=[];S.respins=0;
  rs.push({phone:p,bestScore:S.score,spinsEarned:S.earned,spinsUsed:0,respins:0,prizesWon:[],trackingCode:S.track,timestamp:new Date().toISOString()});saveR(rs);
  modal('m-otp',false);setupSpin();show('spin');
 }
@@ -395,7 +396,7 @@ function drawWheel(selected=-1){
  if(i===selected){x.fillStyle='#ffe59b55';x.fillRect(0,0,320,320)}
  x.strokeStyle='#e6bd68';x.lineWidth=2.5;x.stroke();
  x.translate(cx,cx);x.rotate(mid+Math.PI/2);if(Math.cos(mid+Math.PI/2)<0){x.rotate(Math.PI);x.scale(1,1);var sign=-1}else{var sign=1}
- const icon=wheelIcons[s.type];if(icon&&icon.complete&&icon.naturalWidth)x.drawImage(icon,-18,-sign*75-18,36,36);
+ const icon=wheelIcons[s.type];if(icon&&icon.complete&&icon.naturalWidth)x.drawImage(icon,-22,-sign*78-22,44,44);
  const lines=labels[sid]||s.short.split('|');x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillStyle='#fff9ed';x.shadowColor='#0009';x.shadowBlur=2;x.font='700 13px IRANSansXFaNum,Tahoma,sans-serif';
  lines.forEach((t,j)=>x.fillText(t,0,-sign*119+(j-(lines.length-1)/2)*15,76));x.restore();
  });
@@ -444,19 +445,19 @@ function spin(){
 function summary(){
  const prizes=S.won.filter(p=>p.type!=='empty');const draw=prizes.some(p=>p.type==='draw');
  $('sum-title').textContent=prizes.length?'یلدات مبارک! نتیجه شانس‌های تو':'یلدات مبارک!';
- $('sum-note').textContent=prizes.length?'نتایج آزمایشی هستند و اعتبار واقعی ندارند.':'این بار شانس باهات یار نبود؛ استرس نداشته باش، همه‌چیز رواله...';
+ $('sum-note').textContent=prizes.length?'نتایج آزمایشی هستند و اعتبار واقعی ندارند.':'این بار انارها جایزه نداشتن، ولی خوش گذشت که کنارمون بودی!';
  $('sum-score').textContent=fa(S.score);$('sum-tokens').textContent=fa(S.earned);
  $('sum-track').hidden=!draw;$('sm-tr').textContent=draw?S.track:'';$('b-copy').hidden=!draw;
  const l=$('pl');l.replaceChildren();
- prizes.forEach(p=>{const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=p.code?p.title+' — کد: '+p.code:p.title;li.appendChild(sp);if(p.code){const b=document.createElement('button');b.className='cpy';b.type='button';b.dataset.code=p.code;b.textContent='کپی کد تخفیف';li.appendChild(b)}l.appendChild(li)});
- $('cat-result').src=assetURL('assets/ui/cat-'+(prizes.length?'win':'comfort')+'.webp');show('sum');
+ prizes.forEach(p=>{const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=p.title;if(p.code){sp.append(' — کد: ');const code=document.createElement('bdi');code.dir='ltr';code.textContent=p.code;sp.append(code)}li.appendChild(sp);if(p.code){const b=document.createElement('button');b.className='cpy';b.type='button';b.dataset.code=p.code;b.textContent='کپی کد تخفیف';li.appendChild(b)}l.appendChild(li)});
+ $('sum-replay').hidden=S.earned>=3;$('sum-replay').textContent=CFG.replayLabels[S.earned];$('cat-result').src=assetURL('assets/ui/cat-'+(prizes.length?'win':'comfort')+'.webp');show('sum');
 }
 // ---------- ادمین و CSV (فقط در محیط آزمایشی با ?debug) ----------
 function admin(){
  const rs=getR();$('at-n').textContent=fa(rs.length);const tb=$('at-b');tb.innerHTML='';
  if(!rs.length){tb.innerHTML='<tr><td colspan="5">هنوز رکوردی ثبت نشده است.</td></tr>';return}
  rs.forEach(r=>{const tr=document.createElement('tr');
-  [r.phone,fa(r.bestScore),r.prizesWon.map(p=>p.title).join(' | ')||'-',r.trackingCode,new Date(r.timestamp).toLocaleString('fa-IR')].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});
+  [r.phone,fa(r.bestScore),r.prizesWon.map(p=>p.title).join(' | ')||'-',r.trackingCode,new Date(r.timestamp).toLocaleString('fa-IR')].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===0||i===3)td.dir='ltr';tr.appendChild(td)});
   tb.appendChild(tr)});
 }
 function csv(){
@@ -474,7 +475,7 @@ function nextTutorialTile(){
  if(!tutorialBag.length){tutorialBag=[...CFG.items];for(let i=tutorialBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tutorialBag[i],tutorialBag[j]]=[tutorialBag[j],tutorialBag[i]]}if(tutorialBag.length>1&&tutorialBag[0]===tutorialLast)[tutorialBag[0],tutorialBag[1]]=[tutorialBag[1],tutorialBag[0]];}
  tutorialLast=tutorialBag.shift();return tutorialLast;
 }
-function initTutorial(){if(tutorialReady)return;const tiles=[...document.querySelectorAll('.demo-match i')];if(!tiles.length)return;tutorialReady=true;const change=()=>{const name=nextTutorialTile();for(const tile of tiles)tile.style.backgroundImage='url("'+tileURL(name)+'")'};change();tiles[0].addEventListener('animationiteration',change);if(matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(change,2800);}
+function initTutorial(){if(tutorialReady)return;const tiles=[...document.querySelectorAll('.demo-match i')];if(!tiles.length)return;tutorialReady=true;const change=()=>{const name=nextTutorialTile();for(const tile of tiles)tile.style.backgroundImage='url("'+tileURL(name)+'")'};change();let swapped=false;function tick(){if(!matchMedia('(prefers-reduced-motion: reduce)').matches){const hidden=Number(getComputedStyle(tiles[0]).opacity)<.001;if(hidden&&!swapped){change();swapped=true}else if(!hidden)swapped=false}requestAnimationFrame(tick)}requestAnimationFrame(tick);setInterval(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)change()},2800);}
 $('b-start').disabled=true;async function preload(){try{await Promise.all([...CFG.items,'bomb','token'].map(loadTile));document.querySelectorAll('img[data-tile-name]').forEach(im=>im.src=tileURL(im.dataset.tileName));initTutorial();$('b-start').disabled=false;$('b-start').textContent='شروع بازی ۹۰ ثانیه‌ای';$('b-start').onclick=startGame}catch(e){console.error(e);$('b-start').disabled=false;$('b-start').textContent='خطای بارگذاری؛ تلاش مجدد';$('b-start').onclick=()=>{$('b-start').disabled=true;preload()}}}preload();$('b-re').onclick=()=>requestPhone('replay');
 function requestPhone(action){$('wait-count').textContent=fa(S.earned)+' انار، '+fa(S.earned)+' فرصت چرخش';$('cat-wait').src=assetURL('assets/ui/cat-wait.webp');S.nextAction=action;modal('m-up',false);if(S.phone){if(action==='replay')startGame();else enterWheel();return}document.querySelector('#m-otp h2').textContent=action==='replay'?'ثبت آزمایشی برای بازی مجدد':'فقط یک قدم تا گردونه!';updatePhone();modal('m-otp',true)} $('b-otp').onclick=()=>requestPhone('wheel');
 const phoneInput=$('ph-in');
@@ -487,7 +488,7 @@ phoneInput.addEventListener('input',()=>{phoneInput.value=norm(phoneInput.value)
 phoneInput.addEventListener('paste',e=>{e.preventDefault();const p=normPhone(e.clipboardData.getData('text'));if(/^09\d{9}$/.test(p)){phoneInput.value=p;updatePhone()}else{$('pe').textContent='شماره کامل و معتبر وارد کنید.'}});
 $('pv').addEventListener('change',updatePhone);updatePhone();$('b-send').onclick=sendOtp;
 
-$('b-spin').onclick=spin;
+$('b-spin').onclick=spin;$('sum-replay').onclick=startGame;
 $('pl').addEventListener('click',e=>{const b=e.target.closest('.cpy');if(b)copyText(b.dataset.code,'کد کپی شد!')});
 $('b-copy').onclick=()=>copyText(S.track,'کد رهگیری کپی شد!');
 $('b-share').onclick=()=>{
@@ -521,7 +522,7 @@ if($('designer')&&(typeof TILE_DATA!=='undefined'||new URLSearchParams(location.
 }
 
 const themeModes=['auto','light','dark'];let themeMode='auto';try{themeMode=localStorage.getItem('reevaal-theme')||'auto'}catch(e){};const mq=matchMedia('(prefers-color-scheme: dark)');function applyTheme(){const t=themeMode==='auto'?(mq.matches?'dark':'light'):themeMode;document.documentElement.dataset.theme=t;document.querySelector('.brand-logo').src=assetURL('assets/ui/logo-'+t+'.webp');document.querySelector('.game-title').src=assetURL('assets/ui/title-'+t+'.webp');$('theme').textContent='تم: '+({auto:'خودکار',light:'روشن',dark:'تاریک'}[themeMode]);}function assetURL(p){return typeof UI_DATA!=='undefined'?UI_DATA[p]||p:p} $('theme').onclick=()=>{themeMode=themeModes[(themeModes.indexOf(themeMode)+1)%3];try{localStorage.setItem('reevaal-theme',themeMode)}catch(e){}applyTheme()};mq.addEventListener('change',applyTheme);applyTheme();
-if(!$('toggle-design').hidden){for(const [label,key,min,max,val,unit] of [['اندازه عنوان','--title-width',50,100,95,'%'],['اندازه لوگو','--logo-size',40,130,72,'px'],['عمق مهره','--tile-depth',0,8,4,'px'],['اندازه گردونه','--wheel-size',220,420,380,'px'],['شدت نور','--glow',0,30,12,'px'],['اندازه پیشی','--cat-size',70,220,140,'px'],['شفافیت پیشی','--cat-opacity',0,100,100,'%'],['حداقل فاصله حرکت','speed',0,800,320,'']]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.type='range';i.min=min;i.max=max;i.value=val;i.oninput=()=>{if(key==='speed')CFG.minMoveMs=+i.value;else document.documentElement.style.setProperty(key,i.value+unit)};l.append(i);$('controls').append(l)} $('view-wheel').onclick=()=>{if(S.play||S.spinning)return;drawWheel();show('spin');$('b-spin').disabled=true};$('view-start').onclick=()=>{if(!S.play&&!S.spinning)show('start')};}
+if(!$('toggle-design').hidden){for(const [label,key,min,max,val,unit] of [['اندازه عنوان','--title-width',50,100,95,'%'],['اندازه لوگو','--logo-size',40,130,72,'px'],['عمق مهره','--tile-depth',0,8,4,'px'],['اندازه گردونه','--wheel-size',220,420,380,'px'],['شدت نور','--glow',0,30,12,'px'],['اندازه پیشی','--cat-size',70,220,140,'px'],['شفافیت پیشی','--cat-opacity',0,100,100,'%'],['حداقل فاصله حرکت','speed',0,800,320,'']]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.type='range';i.min=min;i.max=max;i.value=val;i.oninput=()=>{if(key==='speed')CFG.minMoveMs=+i.value;else document.documentElement.style.setProperty(key,i.value+unit)};l.append(i);$('controls').append(l)} $('view-wheel').onclick=()=>{if(S.play||S.counting||S.spinning)return;drawWheel();show('spin');$('b-spin').disabled=true};$('view-start').onclick=()=>{if(!S.play&&!S.counting&&!S.spinning)show('start')};}
 
 // Additional review controls, stored independently by theme.
 for(const [type,name] of Object.entries({discount:'discount',draw:'cash',respin:'respin',empty:'yalda'})){const im=new Image();wheelIcons[type]=im;im.src=assetURL('assets/wheel/reward_'+name+'.webp');im.onload=()=>{if(!S.spinning)drawWheel()}}
@@ -544,3 +545,7 @@ if(!$('toggle-design').hidden){
 }
 
 if(document.fonts)document.fonts.ready.then(()=>{if(!S.spinning)drawWheel()});
+
+if(!$('toggle-design').hidden){for(const [label,key,min,max] of [['زمان شمارش معکوس (ms)','countdownMs',400,1500],['شروع تپش تایمر','urgency',5,20],['تعداد ذرات','juice',0,55]]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.type='range';i.min=min;i.max=max;i.value=CFG[key];i.oninput=()=>CFG[key]=+i.value;l.append(i);$('controls').append(l)}for(const [label,key,min,max,val,unit] of [['قطر مفید گردونه','--wheel-inner',75,90,86,'%'],['قطر مرکز','--hub-size',15,24,18,'%'],['شدت تپش','--pulse-scale',105,135,120,'']]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=label;i.type='range';i.min=min;i.max=max;i.value=val;i.oninput=()=>document.documentElement.style.setProperty(key,key==='--pulse-scale'?i.value/100:i.value+unit);l.append(i);$('controls').append(l)}CFG.replayLabels.forEach((v,k)=>{const l=document.createElement('label'),i=document.createElement('input');l.textContent='متن بازی مجدد '+fa(k);i.value=v;i.oninput=()=>CFG.replayLabels[k]=i.value;l.append(i);$('controls').append(l)})}
+// Pointer state is held until release, including a captured drag outside the board.
+(()=>{const p=document.createElement('i');p.id='paw-cursor';p.hidden=true;p.setAttribute('aria-hidden','true');document.body.append(p);let held=false;const reset=()=>{held=false;p.classList.remove('pressed');p.hidden=true};document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!matchMedia('(hover:hover) and (pointer:fine)').matches){reset();return}p.hidden=!(held||e.target.closest?.('#board'));p.style.left=e.clientX+'px';p.style.top=e.clientY+'px'},{passive:true});document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.target.closest?.('#board')){held=true;p.hidden=false;p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';p.classList.add('pressed')}},true);document.addEventListener('pointerup',e=>{held=false;p.classList.remove('pressed');p.hidden=!e.target.closest?.('#board')},true);document.addEventListener('pointercancel',reset);window.addEventListener('blur',reset);document.addEventListener('visibilitychange',reset);if(!$('toggle-design').hidden){for(const [name,key,min,max,v] of [['اندازه پنجه','--paw-size',24,64,38],['سرعت پنجه','--paw-speed',0,300,100]]){const l=document.createElement('label'),i=document.createElement('input');l.textContent=name;i.type='range';i.min=min;i.max=max;i.value=v;i.oninput=()=>document.documentElement.style.setProperty(key,i.value+(key==='--paw-size'?'px':'ms'));l.append(i);$('controls').append(l)}}})();
